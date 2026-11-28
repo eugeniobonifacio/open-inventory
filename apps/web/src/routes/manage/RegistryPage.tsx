@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, FileSpreadsheet, HardDriveDownload } from 'lucide-react';
 import { useTree } from '../../api/hooks';
 import { useSuppliers } from '../../api/suppliers';
 import { PageHeader } from '../../components/ui';
@@ -32,6 +32,32 @@ export function RegistryPage() {
               )}
               <ChevronRight className="size-5 text-slate-400" aria-hidden />
             </Link>
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="mt-8 mb-1 text-lg font-semibold">{t('data.title')}</h2>
+      <p className="mb-3 text-sm text-slate-500">{t('data.intro')}</p>
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        {(
+          [
+            ['/api/backup', HardDriveDownload, 'data.backup', 'data.backupHint'],
+            ['/api/export/items.csv', FileSpreadsheet, 'data.exportItems', 'data.exportItemsHint'],
+          ] as const
+        ).map(([href, Icon, label, hint]) => (
+          <li key={href}>
+            {/* Download diretto: il server risponde con Content-Disposition: attachment. */}
+            <a
+              href={href}
+              download
+              className="flex items-center gap-3 px-4 py-4 hover:bg-manage-50"
+            >
+              <Icon className="size-6 shrink-0 text-manage-700" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">{t(label)}</span>
+                <span className="block text-xs text-slate-500">{t(hint)}</span>
+              </span>
+            </a>
           </li>
         ))}
       </ul>

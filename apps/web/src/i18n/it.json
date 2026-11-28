@@ -279,5 +279,13 @@
     "consumed_one": "{{count}} prelievo registrato",
     "consumed_other": "{{count}} prelievi registrati",
     "confirmDelete": "Eliminare il progetto «{{name}}»? La distinta viene eliminata, i prelievi già registrati restano."
+  },
+  "data": {
+    "title": "Dati",
+    "intro": "Scarica regolarmente un backup e conservalo fuori da questo computer.",
+    "backup": "Scarica backup completo",
+    "backupHint": "ZIP con database, foto e documenti. Per ripristinarlo: ferma il server ed estrailo nella cartella dati.",
+    "exportItems": "Esporta componenti (CSV)",
+    "exportItemsHint": "Per Excel o LibreOffice: giacenze, ubicazioni, fornitori e ultimo prezzo."
   }
 }
