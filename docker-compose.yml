@@ -1,0 +1,16 @@
+# Open Inventory — example Docker Compose setup.
+#   docker compose up -d     then open http://<host>:8080
+services:
+  open-inventory:
+    image: ghcr.io/OWNER/open-inventory:latest # or `build: .` to build from source
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    environment:
+      CURRENCY: EUR
+    volumes:
+      # Database, photos and documents. Back this directory up.
+      - ./data:/data
+    # On Linux, a bind-mounted ./data owned by your user may not be writable by the
+    # container user (uid 1000). Uncomment and set your uid:gid (see `id -u`, `id -g`).
+    # user: '1000:1000'

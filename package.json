@@ -2,6 +2,8 @@
   "name": "open-inventory",
   "private": true,
   "version": "0.1.0",
+  "license": "GPL-3.0-or-later",
+  "description": "Self-hosted lab components inventory: catalog, photos, stock, suppliers, documents and project BOMs.",
   "type": "module",
   "packageManager": "pnpm@10.15.1",
   "engines": {

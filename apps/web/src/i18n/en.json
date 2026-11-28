@@ -279,5 +279,13 @@
     "consumed_one": "{{count}} movement recorded",
     "consumed_other": "{{count}} movements recorded",
     "confirmDelete": "Delete project “{{name}}”? Its BOM is deleted; recorded movements are kept."
+  },
+  "data": {
+    "title": "Data",
+    "intro": "Download a backup regularly and keep it off this computer.",
+    "backup": "Download full backup",
+    "backupHint": "ZIP with database, photos and documents. To restore: stop the server and extract it into the data directory.",
+    "exportItems": "Export parts (CSV)",
+    "exportItemsHint": "For Excel or LibreOffice: stock, locations, suppliers and last price."
   }
 }

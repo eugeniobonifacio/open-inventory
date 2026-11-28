@@ -12,6 +12,7 @@ import { ItemsRepo } from './items-repo.js';
 import { imageRoutes } from './routes/images.js';
 import { documentRoutes } from './routes/documents.js';
 import { projectRoutes } from './routes/projects.js';
+import { dataRoutes } from './routes/data.js';
 import { allMovementsRoutes, movementRoutes } from './routes/movements.js';
 import { itemSupplierRoutes, supplierRoutes } from './routes/suppliers.js';
 import { itemRoutes } from './routes/items.js';
@@ -69,6 +70,7 @@ export async function buildApp({ config, dbFile, logger = false }: AppOptions) {
       await api.register(supplierRoutes, { prefix: '/suppliers' });
       await api.register(allMovementsRoutes, { prefix: '/movements' });
       await api.register(projectRoutes, { prefix: '/projects' });
+      await api.register(dataRoutes, { filesRoot: files.root });
       api.get('/config', async (): Promise<AppConfig> => ({ currency: config.currency }));
       await api.register(treeRoutes, { prefix: '/categories', kind: 'categories' });
       await api.register(treeRoutes, { prefix: '/locations', kind: 'locations' });
@@ -81,7 +83,19 @@ export async function buildApp({ config, dbFile, logger = false }: AppOptions) {
 
   // Web app buildata (produzione): file statici + fallback SPA su index.html.
   if (config.webDir && fs.existsSync(config.webDir)) {
-    await app.register(fastifyStatic, { root: config.webDir, wildcard: false });
+    await app.register(fastifyStatic, {
+      root: config.webDir,
+      wildcard: false,
+      // /assets/* hanno l'hash nel nome: immutabili. index.html, sw.js e manifest si riverificano sempre.
+      setHeaders: (res, filePath) => {
+        res.header(
+          'cache-control',
+          filePath.includes(`${path.sep}assets${path.sep}`)
+            ? 'public, max-age=31536000, immutable'
+            : 'no-cache',
+        );
+      },
+    });
     app.setNotFoundHandler((req, reply) => {
       if (req.method === 'GET' && !req.url.startsWith(`${FILES_URL_PREFIX}/`)) {
         return reply.sendFile('index.html');

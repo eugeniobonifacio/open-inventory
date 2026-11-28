@@ -2,3 +2,7 @@
 **/dist
 data
 .git
+.github
+**/test
+*.md
+docker-compose.yml
