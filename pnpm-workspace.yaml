@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+# better-sqlite3 >= 13 include binari precompilati (N-API): niente node-gyp.
+ignoredBuiltDependencies:
+  - better-sqlite3
