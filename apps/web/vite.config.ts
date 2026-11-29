@@ -17,7 +17,6 @@ export default defineConfig({
         name: 'Open Inventory',
         short_name: 'Inventory',
         description: 'Lab components inventory',
-        lang: 'it',
         start_url: '/',
         scope: '/',
         display: 'standalone',

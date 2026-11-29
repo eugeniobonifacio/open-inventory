@@ -10,6 +10,7 @@ import { TreeManagerPage } from './routes/manage/TreeManagerPage';
 import { SuppliersPage } from './routes/manage/SuppliersPage';
 import { RegistryPage } from './routes/manage/RegistryPage';
 import { ProjectsPage } from './routes/ProjectsPage';
+import { SettingsPage } from './routes/SettingsPage';
 import { ProjectPage } from './routes/browse/ProjectPage';
 import { ProjectEditPage } from './routes/manage/ProjectEditPage';
 import { MovementsPage, validateMovementSearch } from './routes/MovementsPage';
@@ -37,6 +38,11 @@ const projectsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/projects',
   component: ProjectsPage,
+});
+const settingsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/settings',
+  component: SettingsPage,
 });
 const projectRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -115,6 +121,7 @@ export const routeTree = rootRoute.addChildren([
   locationsRoute,
   projectsRoute,
   projectRoute,
+  settingsRoute,
   movementsRoute,
   manageRoute.addChildren([
     manageIndexRoute,

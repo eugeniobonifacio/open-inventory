@@ -11,7 +11,7 @@ import {
   Upload,
 } from 'lucide-react';
 import clsx from 'clsx';
-import { DOCUMENT_TYPE_SUGGESTIONS, type Item, type ItemDocument } from '@open-inventory/shared';
+import type { Item, ItemDocument } from '@open-inventory/shared';
 import {
   useDeleteDocument,
   useDocumentFromUrl,
@@ -103,7 +103,8 @@ function TypeInput({
 }) {
   const { t } = useTranslation();
   const types = useDocumentTypes();
-  const options = [...new Set([...DOCUMENT_TYPE_SUGGESTIONS, ...(types.data ?? [])])];
+  const suggested = t('documents.typeSuggestions', { returnObjects: true }) as string[];
+  const options = [...new Set([...suggested, ...(types.data ?? [])])];
   return (
     <>
       <input

@@ -26,7 +26,9 @@ of parts directly with the camera.
   per unit. _Take parts_ for N units shows where each part comes from, then records every take or
   none of them.
 - **Data.** Full backup (database + files) as a zip, and a CSV export of all parts.
-- **Installable** as an app (PWA) when served over HTTPS. Italian and English UI.
+- **Installable** as an app (PWA) when served over HTTPS.
+- **Multilingual:** Italian and English, chosen from the browser or in _Settings_. Adding a language
+  means adding one file: see [docs/translations.md](docs/translations.md).
 
 ## Quick start (Docker)
 
@@ -122,6 +124,7 @@ already been applied anywhere: add a new one instead.
 - Commit messages follow **[Conventional Commits](https://www.conventionalcommits.org/)**
   (`feat:`, `fix:`, `docs:`, …).
 - CI must be green: lint, typecheck, tests, build.
+- Translations are welcome: see [docs/translations.md](docs/translations.md).
 
 ## License
 

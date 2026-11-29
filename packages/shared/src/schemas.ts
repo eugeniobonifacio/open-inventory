@@ -195,17 +195,6 @@ export const DOCUMENT_LIMITS = {
   fetchTimeoutMs: 30_000,
 } as const;
 
-/** Tipi proposti; il campo è libero. */
-export const DOCUMENT_TYPE_SUGGESTIONS = [
-  'datasheet',
-  'manuale',
-  'schema',
-  'application note',
-  'modello 3D',
-  'certificato',
-  'firmware',
-] as const;
-
 const docMeta = {
   title: z
     .string()
