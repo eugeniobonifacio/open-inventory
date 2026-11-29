@@ -17,6 +17,7 @@ import { StockManager } from '../../components/StockPanel';
 import { SupplierManager } from '../../components/ItemSuppliers';
 import { DocumentManager } from '../../components/Documents';
 import { TreeSelect } from '../../components/TreeSelect';
+import { TagInput } from '../../components/Tags';
 import { Button, EmptyState, Field, inputClass, PageHeader, Spinner } from '../../components/ui';
 import { errorMessage } from '../../lib/errors';
 import { useToast } from '../../lib/toast';
@@ -64,6 +65,7 @@ interface FormState {
   /** Creation only: quantity already on hand (becomes a stock-in). */
   initialQuantity: string;
   parameters: { key: string; value: string }[];
+  tags: string[];
   description: string;
   notes: string;
 }
@@ -81,6 +83,7 @@ const fromItem = (
   minStock: String(it?.minStock ?? 0),
   initialQuantity: '',
   parameters: it ? Object.entries(it.parameters).map(([key, value]) => ({ key, value })) : [],
+  tags: it ? it.tags.map((tg) => tg.name) : [],
   description: it?.description ?? '',
   notes: it?.notes ?? '',
 });
@@ -96,6 +99,7 @@ function toInput(f: FormState, defaultUnit: string): ItemInput {
     unit: f.unit.trim() || defaultUnit,
     minStock: parseQty(f.minStock) || 0,
     parameters,
+    tags: f.tags,
     description: f.description,
     notes: f.notes,
   };
@@ -295,6 +299,10 @@ function ItemForm({ item }: { item?: Item }) {
           </Field>
         )}
       </div>
+
+      <Field label={t('tags.title')} hint={t('tags.hint')} group>
+        <TagInput value={f.tags} onChange={(v) => set('tags', v)} />
+      </Field>
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-slate-700">{t('item.parameters')}</legend>

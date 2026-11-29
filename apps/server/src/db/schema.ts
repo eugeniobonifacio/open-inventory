@@ -5,6 +5,7 @@ import {
   index,
   uniqueIndex,
   integer,
+  primaryKey,
   real,
   sqliteTable,
   text,
@@ -69,6 +70,28 @@ export const items = sqliteTable(
     index('items_category_idx').on(t.categoryId),
     index('items_location_idx').on(t.locationId),
   ],
+);
+
+/** Free tags: cross-cutting labels, independent from the category tree. Names are case-insensitive. */
+export const tags = sqliteTable('tags', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  createdAt: text('created_at')
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const itemTags = sqliteTable(
+  'item_tags',
+  {
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => items.id, { onDelete: 'cascade' }),
+    tagId: integer('tag_id')
+      .notNull()
+      .references(() => tags.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.itemId, t.tagId] }), index('item_tags_tag_idx').on(t.tagId)],
 );
 
 /** Photos (and documents) attached to a part. The files live in DATA_DIR/files. */

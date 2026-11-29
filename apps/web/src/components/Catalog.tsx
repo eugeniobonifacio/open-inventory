@@ -8,6 +8,7 @@ import { useDebounced } from '../lib/useDebounced';
 import { SearchBar } from './SearchBar';
 import { TreeSelect } from './TreeSelect';
 import { ItemCard } from './ItemCard';
+import { TagFilter } from './Tags';
 import { Button, EmptyState, Spinner } from './ui';
 
 const PAGE = 50;
@@ -45,7 +46,9 @@ export function Catalog({ filters, onFiltersChange, itemLink, empty }: Props) {
   const setLimit = (fn: (l: number) => number) => setPage({ key: filtersKey, limit: fn(limit) });
 
   const search = useSearch(filters, limit);
-  const hasFilters = Boolean(filters.q || filters.cat || filters.loc || filters.low);
+  const hasFilters = Boolean(
+    filters.q || filters.cat || filters.loc || filters.low || filters.tags?.length,
+  );
 
   return (
     <div className="space-y-3">
@@ -64,6 +67,10 @@ export function Catalog({ filters, onFiltersChange, itemLink, empty }: Props) {
           value={filters.loc ?? null}
           onChange={(id) => onFiltersChange({ ...filters, loc: id ?? undefined })}
           placeholder={t('nav.locations')}
+        />
+        <TagFilter
+          value={filters.tags ?? []}
+          onChange={(ids) => onFiltersChange({ ...filters, tags: ids.length ? ids : undefined })}
         />
         <button
           type="button"

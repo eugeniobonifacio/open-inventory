@@ -57,6 +57,7 @@ export function itemsCsv(items: ItemsRepo): string {
     'stock',
     'min_stock',
     'parameters',
+    'tags',
     'suppliers',
     'last_price',
     'description',
@@ -80,6 +81,7 @@ export function itemsCsv(items: ItemsRepo): string {
           Object.entries(it.parameters)
             .map(([k, v]) => `${k}=${v}`)
             .join('; '),
+          it.tags.map((t) => t.name).join('; '),
           it.suppliers
             .map((l) => (l.supplierSku ? `${l.supplier.name}:${l.supplierSku}` : l.supplier.name))
             .join('; '),

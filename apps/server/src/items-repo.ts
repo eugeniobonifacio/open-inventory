@@ -9,6 +9,7 @@ import { DocumentsRepo } from './documents.js';
 import { ProjectsRepo } from './projects.js';
 import { STOCK_SQL, StockRepo, type NewMovement } from './stock.js';
 import { SuppliersRepo } from './suppliers.js';
+import { TagsRepo } from './tags.js';
 import { ftsTerm, likeTerm, SearchIndex, tokenize } from './search-index.js';
 import { TreeRepo } from './tree.js';
 
@@ -37,6 +38,7 @@ export interface SearchParams {
   q: string;
   categoryId?: number;
   locationId?: number;
+  tagIds?: number[];
   lowStock?: boolean;
   limit: number;
   offset: number;
@@ -51,6 +53,7 @@ export class ItemsRepo {
   readonly suppliers: SuppliersRepo;
   readonly documents: DocumentsRepo;
   readonly projects: ProjectsRepo;
+  readonly tags: TagsRepo;
 
   constructor(
     private readonly sqlite: Database.Database,
@@ -64,6 +67,7 @@ export class ItemsRepo {
     this.suppliers = new SuppliersRepo(sqlite);
     this.documents = new DocumentsRepo(sqlite, files);
     this.projects = new ProjectsRepo(sqlite, this.stock, this.suppliers, files);
+    this.tags = new TagsRepo(sqlite);
   }
 
   private refs() {
@@ -79,7 +83,11 @@ export class ItemsRepo {
     };
   }
 
-  private toSummary(r: ItemRow, refs: ReturnType<ItemsRepo['refs']>): ItemSummary {
+  private toSummary(
+    r: ItemRow,
+    refs: ReturnType<ItemsRepo['refs']>,
+    tags: Map<number, ItemSummary['tags']>,
+  ): ItemSummary {
     return {
       id: r.id,
       name: r.name,
@@ -91,6 +99,7 @@ export class ItemsRepo {
       coverUrl: r.cover_key ? this.files.imageUrl(r.id, r.cover_key, 'thumb') : null,
       stock: r.stock,
       lowStock: r.min_stock > 0 && r.stock < r.min_stock,
+      tags: tags.get(r.id) ?? [],
     };
   }
 
@@ -101,7 +110,7 @@ export class ItemsRepo {
     if (!r) throw notFound('Item');
     const images = this.images.list(id);
     return {
-      ...this.toSummary(r, this.refs()),
+      ...this.toSummary(r, this.refs(), this.tags.forItems([id])),
       coverUrl: images[0]?.urls.thumb ?? null,
       images,
       documents: this.documents.list(id),
@@ -146,6 +155,7 @@ export class ItemsRepo {
         )
         .run(...this.values(data));
       const newId = Number(res.lastInsertRowid);
+      this.tags.setItemTags(newId, data.tags);
       if (initialQuantity > 0) {
         this.stock.add(newId, {
           type: 'in',
@@ -163,13 +173,16 @@ export class ItemsRepo {
   update(id: number, data: ItemData) {
     this.assertExists(id);
     this.checkRefs(data);
-    this.sqlite
-      .prepare(
-        `UPDATE items SET name = ?, sku = ?, description = ?, notes = ?, category_id = ?, location_id = ?,
-                          unit = ?, min_stock = ?, parameters = ?, updated_at = CURRENT_TIMESTAMP
-          WHERE id = ?`,
-      )
-      .run(...this.values(data), id);
+    this.sqlite.transaction(() => {
+      this.sqlite
+        .prepare(
+          `UPDATE items SET name = ?, sku = ?, description = ?, notes = ?, category_id = ?, location_id = ?,
+                            unit = ?, min_stock = ?, parameters = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?`,
+        )
+        .run(...this.values(data), id);
+      this.tags.setItemTags(id, data.tags);
+    })();
     this.index.reindex([id]);
   }
 
@@ -208,13 +221,14 @@ export class ItemsRepo {
 
   async remove(id: number) {
     this.assertExists(id);
-    this.sqlite.prepare(`DELETE FROM items WHERE id = ?`).run(id); // attachments: ON DELETE CASCADE
+    this.sqlite.prepare(`DELETE FROM items WHERE id = ?`).run(id); // attachments, tags: ON DELETE CASCADE
+    this.tags.removeUnused();
     this.index.remove(id);
     await this.files.removeItem(id);
   }
 
   /** Single search: free text (FTS5 prefix match + substring on the code) and subtree filters. */
-  search({ q, categoryId, locationId, lowStock, limit, offset }: SearchParams) {
+  search({ q, categoryId, locationId, tagIds = [], lowStock, limit, offset }: SearchParams) {
     const where: string[] = [];
     const params: unknown[] = [];
     const tokens = tokenize(q);
@@ -240,6 +254,15 @@ export class ItemsRepo {
       );
       params.push(ids, ids);
     }
+    if (tagIds.length) {
+      // All selected tags (AND): tags narrow down, across categories.
+      where.push(
+        `i.id IN (SELECT item_id FROM item_tags WHERE tag_id IN (SELECT value FROM json_each(?))
+                   GROUP BY item_id HAVING count(DISTINCT tag_id) = ?)`,
+      );
+      const unique = [...new Set(tagIds)];
+      params.push(JSON.stringify(unique), unique.length);
+    }
     if (lowStock) where.push(`(i.min_stock > 0 AND ${STOCK_SQL} < i.min_stock)`);
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
     // Exact match on the code first, then alphabetical.
@@ -258,7 +281,8 @@ export class ItemsRepo {
       )
       .all(...params, q, limit, offset) as ItemRow[];
     const refs = this.refs();
-    return { items: rows.map((r) => this.toSummary(r, refs)), total };
+    const tags = this.tags.forItems(rows.map((r) => r.id));
+    return { items: rows.map((r) => this.toSummary(r, refs, tags)), total };
   }
 
   /** Parameter keys already in use, for suggestions in the form. */

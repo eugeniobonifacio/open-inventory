@@ -16,6 +16,8 @@ export interface CatalogFilters {
   loc?: number;
   /** Only parts below minimum stock. */
   low?: boolean;
+  /** Tag ids: parts must have all of them. */
+  tags?: number[];
 }
 
 export const keys = {
@@ -32,6 +34,7 @@ export function useSearch(f: CatalogFilters, limit = 50) {
   if (f.cat) qs.set('categoryId', String(f.cat));
   if (f.loc) qs.set('locationId', String(f.loc));
   if (f.low) qs.set('lowStock', 'true');
+  if (f.tags?.length) qs.set('tagIds', f.tags.join(','));
   return useQuery({
     queryKey: keys.search(f, limit),
     queryFn: () => api<SearchResult>(`/items?${qs}`),

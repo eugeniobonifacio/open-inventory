@@ -13,6 +13,8 @@ of parts directly with the camera.
   parameters, notes, supplier part numbers, categories and locations.
 - **Catalog.** Parts with free key/value parameters, hierarchical categories and locations
   (`Lab / Cabinet / Drawer 3`), all created on the fly while you type.
+- **Tags.** Free labels across categories (`smd`, `5V`, `to reorder`…). Filter by one or more tags
+  (parts must have all of them); manage, rename and merge them in _Manage → Lists → Tags_.
 - **Photos.** Take them with the phone camera or upload/paste/drop them. They're compressed in the
   browser, oriented, and stripped of metadata such as GPS. You can crop and rotate them.
 - **Stock.** Stock per location is derived from movements: stock-in, take or count. Every movement

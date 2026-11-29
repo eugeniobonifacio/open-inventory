@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   ArrowLeftRight,
   Boxes,
+  Hash,
   ClipboardList,
   Eye,
   Library,
@@ -44,7 +45,7 @@ export const NAV: Record<Mode, NavItem[]> = {
       to: '/manage/registry',
       labelKey: 'nav.registry',
       icon: Library,
-      match: ['/manage/categories', '/manage/locations', '/manage/suppliers'],
+      match: ['/manage/categories', '/manage/locations', '/manage/suppliers', '/manage/tags'],
     },
     { to: '/', labelKey: 'mode.browse', icon: Eye, switchesMode: true },
   ],
@@ -55,6 +56,7 @@ export const REGISTRY: NavItem[] = [
   { to: '/manage/categories', labelKey: 'nav.categories', icon: Shapes },
   { to: '/manage/locations', labelKey: 'nav.locations', icon: MapPin },
   { to: '/manage/suppliers', labelKey: 'nav.suppliers', icon: Truck },
+  { to: '/manage/tags', labelKey: 'tags.title', icon: Hash },
 ];
 
 export const isNavActive = (item: NavItem, pathname: string) =>

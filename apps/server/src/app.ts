@@ -13,6 +13,7 @@ import { imageRoutes } from './routes/images.js';
 import { documentRoutes } from './routes/documents.js';
 import { projectRoutes } from './routes/projects.js';
 import { dataRoutes } from './routes/data.js';
+import { tagRoutes } from './routes/tags.js';
 import { allMovementsRoutes, movementRoutes } from './routes/movements.js';
 import { itemSupplierRoutes, supplierRoutes } from './routes/suppliers.js';
 import { itemRoutes } from './routes/items.js';
@@ -71,6 +72,7 @@ export async function buildApp({ config, dbFile, logger = false }: AppOptions) {
       await api.register(allMovementsRoutes, { prefix: '/movements' });
       await api.register(projectRoutes, { prefix: '/projects' });
       await api.register(dataRoutes, { filesRoot: files.root });
+      await api.register(tagRoutes, { prefix: '/tags' });
       api.get('/config', async (): Promise<AppConfig> => ({ currency: config.currency }));
       await api.register(treeRoutes, { prefix: '/categories', kind: 'categories' });
       await api.register(treeRoutes, { prefix: '/locations', kind: 'locations' });

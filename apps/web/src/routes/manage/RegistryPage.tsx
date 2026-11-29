@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight, FileSpreadsheet, HardDriveDownload } from 'lucide-react';
 import { useTree } from '../../api/hooks';
 import { useSuppliers } from '../../api/suppliers';
+import { useTags } from '../../api/tags';
 import { PageHeader } from '../../components/ui';
 import { REGISTRY } from '../../components/nav';
 
@@ -13,6 +14,7 @@ export function RegistryPage() {
     '/manage/categories': useTree('categories').data?.length,
     '/manage/locations': useTree('locations').data?.length,
     '/manage/suppliers': useSuppliers().data?.length,
+    '/manage/tags': useTags().data?.length,
   };
   return (
     <section>

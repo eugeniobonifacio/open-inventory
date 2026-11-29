@@ -24,6 +24,16 @@ export const ensurePathInput = z.object({
   path: z.array(z.string().trim().min(1).max(200)).min(1).max(10),
 });
 
+/** Tag name: short, no commas (commas separate tags in the input field). */
+export const tagName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(40)
+  .refine((v) => !v.includes(','), { message: 'Tag names cannot contain commas' });
+
+export const tagInput = z.object({ name: tagName });
+
 export const itemInput = z.object({
   name,
   sku: z
@@ -39,6 +49,8 @@ export const itemInput = z.object({
   unit: z.string().trim().min(1).max(30).default('pz'),
   minStock: z.number().nonnegative().default(0),
   parameters: z.record(z.string().trim().min(1).max(60), z.string().trim().max(200)).default({}),
+  /** Tag names; unknown ones are created (case-insensitive match with existing tags). */
+  tags: z.array(tagName).max(30).default([]),
 });
 export type ItemInput = z.input<typeof itemInput>;
 
@@ -126,6 +138,18 @@ export const searchQuery = z.object({
   q: z.string().trim().max(200).default(''),
   categoryId: z.coerce.number().int().positive().optional(),
   locationId: z.coerce.number().int().positive().optional(),
+  /** Comma-separated tag ids: parts must have all of them. */
+  tagIds: z
+    .string()
+    .optional()
+    .transform((v) =>
+      v
+        ? v
+            .split(',')
+            .map(Number)
+            .filter((n) => Number.isInteger(n) && n > 0)
+        : [],
+    ),
   lowStock: z
     .enum(['true', 'false'])
     .optional()
