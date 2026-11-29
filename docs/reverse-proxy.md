@@ -100,7 +100,7 @@ directory) on each device once.
 ```yaml
 services:
   open-inventory:
-    image: ghcr.io/OWNER/open-inventory:latest
+    image: ghcr.io/eugeniobonifacio/open-inventory:latest
     restart: unless-stopped
     volumes:
       - ./data:/data
@@ -172,7 +172,7 @@ the redirect.
 ```yaml
 services:
   open-inventory:
-    image: ghcr.io/OWNER/open-inventory:latest
+    image: ghcr.io/eugeniobonifacio/open-inventory:latest
     restart: unless-stopped
     volumes:
       - ./data:/data
