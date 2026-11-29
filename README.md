@@ -34,7 +34,7 @@ of parts directly with the camera.
 docker run -d --name open-inventory \
   -p 8080:8080 \
   -v "$PWD/data:/data" \
-  ghcr.io/OWNER/open-inventory:latest
+  ghcr.io/eugeniobonifacio/open-inventory:latest
 ```
 
 Then open `http://<host>:8080`. Everything (the SQLite database, photos and documents) is stored in
