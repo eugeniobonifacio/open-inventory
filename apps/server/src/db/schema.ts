@@ -71,7 +71,7 @@ export const items = sqliteTable(
   ],
 );
 
-/** Foto (e in futuro documenti) collegati a un componente. I file stanno in DATA_DIR/files. */
+/** Photos (and documents) attached to a part. The files live in DATA_DIR/files. */
 export const attachments = sqliteTable(
   'attachments',
   {
@@ -80,7 +80,7 @@ export const attachments = sqliteTable(
       .notNull()
       .references(() => items.id, { onDelete: 'cascade' }),
     kind: text('kind', { enum: ['image', 'document'] }).notNull(),
-    /** Nome base dei file su disco (uuid): non cambia mai, quindi gli URL sono cacheabili per sempre. */
+    /** Base name of the files on disk (uuid): never changes, so the URLs are cacheable forever. */
     fileKey: text('file_key').notNull().unique(),
     originalName: text('original_name'),
     mimeType: text('mime_type').notNull(),
@@ -88,11 +88,11 @@ export const attachments = sqliteTable(
     width: integer('width'),
     height: integer('height'),
     sortOrder: integer('sort_order').notNull().default(0),
-    /** Solo documenti: titolo, tipo libero (datasheet, manuale…), indirizzo d'origine. */
+    /** Documents only: title, free-form type (datasheet, manual…), source URL. */
     title: text('title'),
     docType: text('doc_type'),
     sourceUrl: text('source_url'),
-    /** Solo documenti: esiste la miniatura <file_key>-thumb.webp (es. prima pagina del PDF). */
+    /** Documents only: the thumbnail <file_key>-thumb.webp exists (e.g. first page of the PDF). */
     hasThumb: integer('has_thumb', { mode: 'boolean' }).notNull().default(false),
     createdAt: text('created_at')
       .notNull()
@@ -109,7 +109,7 @@ export const suppliers = sqliteTable('suppliers', {
   ...timestamps,
 });
 
-/** Un componente presso un fornitore: codice articolo del fornitore e link alla pagina prodotto. */
+/** A part at a supplier: the supplier's part number and link to the product page. */
 export const itemSuppliers = sqliteTable(
   'item_suppliers',
   {
@@ -146,7 +146,7 @@ export const projects = sqliteTable(
   (t) => [check('projects_status_ck', sql`${t.status} IN ('planned', 'active', 'done')`)],
 );
 
-/** Distinta base: quanti pezzi di un componente servono per un esemplare del progetto. */
+/** BOM: how many pieces of a part are needed for one unit of the project. */
 export const bomLines = sqliteTable(
   'bom_lines',
   {
@@ -154,12 +154,12 @@ export const bomLines = sqliteTable(
     projectId: integer('project_id')
       .notNull()
       .references(() => projects.id, { onDelete: 'cascade' }),
-    // RESTRICT: un componente usato in una distinta non si elimina per errore.
+    // RESTRICT: a part used in a BOM can't be deleted by mistake.
     itemId: integer('item_id')
       .notNull()
       .references(() => items.id, { onDelete: 'restrict' }),
     quantity: real('quantity').notNull(),
-    /** Note libere, es. riferimenti sul circuito "R1, R2, R5". */
+    /** Free-form notes, e.g. circuit references "R1, R2, R5". */
     note: text('note'),
   },
   (t) => [
@@ -169,8 +169,8 @@ export const bomLines = sqliteTable(
 );
 
 /**
- * Movimenti di magazzino. La giacenza non è memorizzata: è la somma dei `delta` per ubicazione.
- * - in: carico (delta > 0) · out: scarico (delta < 0) · adjust: rettifica da inventario (delta ±)
+ * Stock movements. Stock is not stored: it is the sum of the `delta`s per location.
+ * - in: stock-in (delta > 0) · out: stock-out (delta < 0) · adjust: count adjustment (delta ±)
  */
 export const movements = sqliteTable(
   'movements',
@@ -183,12 +183,12 @@ export const movements = sqliteTable(
     type: text('type', { enum: ['in', 'out', 'adjust'] }).notNull(),
     delta: real('delta').notNull(),
     note: text('note'),
-    /** Solo per i carichi: da chi e a quanto (prezzo per unità del componente). */
+    /** Stock-ins only: from whom and at what price (price per unit of the part). */
     supplierId: integer('supplier_id').references(() => suppliers.id, { onDelete: 'set null' }),
     unitPrice: real('unit_price'),
-    /** Prelievo per un progetto (es. "Preleva componenti" dalla distinta). */
+    /** Take for a project (e.g. "Take parts" from the BOM). */
     projectId: integer('project_id').references(() => projects.id, { onDelete: 'set null' }),
-    /** Data effettiva del movimento (es. data d'acquisto), YYYY-MM-DD. created_at = inserimento. */
+    /** Actual date of the movement (e.g. purchase date), YYYY-MM-DD. created_at = insertion time. */
     date: text('date').notNull(),
     createdAt: text('created_at')
       .notNull()

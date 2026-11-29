@@ -8,10 +8,10 @@ import {
 } from '@open-inventory/shared';
 import { HttpError, notFound } from './errors.js';
 
-/** Le quantità sono decimali (m, g…): si arrotonda per evitare residui tipo 0.30000000004. */
+/** Quantities are decimal (m, g…): round to avoid leftovers like 0.30000000004. */
 export const roundQty = (n: number) => Math.round(n * 1e6) / 1e6;
 
-/** Espressione SQL della giacenza totale di `items i`. */
+/** SQL expression for the total stock of `items i`. */
 export const STOCK_SQL = `(SELECT round(coalesce(sum(m.delta), 0), 6) FROM movements m WHERE m.item_id = i.id)`;
 
 interface MovementRow {
@@ -36,12 +36,12 @@ const SELECT_MOVEMENT = `SELECT m.*, s.name AS supplier_name, p.name AS project_
 export interface NewMovement {
   type: MovementType;
   quantity: number;
-  /** undefined = ubicazione principale del componente; null = nessuna ubicazione. */
+  /** undefined = the part's main location; null = no location. */
   locationId?: number | null;
   note: string | null;
   supplierId?: number | null;
   unitPrice?: number | null;
-  /** YYYY-MM-DD; omessa = oggi. */
+  /** YYYY-MM-DD; omitted = today. */
   date?: string;
   projectId?: number | null;
 }
@@ -49,7 +49,7 @@ export interface NewMovement {
 export class StockRepo {
   constructor(
     private readonly sqlite: Database.Database,
-    /** Restituisce un risolutore id → percorso, costruito una volta per operazione. */
+    /** Returns an id → path resolver, built once per operation. */
     private readonly locationRefs: () => (id: number | null) => NodeRef | null,
   ) {}
 
@@ -60,7 +60,7 @@ export class StockRepo {
     return r.location_id;
   }
 
-  /** Giacenza in una ubicazione (null = senza ubicazione). */
+  /** Stock at a location (null = no location). */
   quantityAt(itemId: number, locationId: number | null): number {
     const r = this.sqlite
       .prepare(
@@ -164,7 +164,7 @@ export class StockRepo {
     return { movements: rows.map((r) => this.toMovement(r, ref)), total };
   }
 
-  /** Rifiuta l'operazione se una delle ubicazioni toccate finisce sotto zero. */
+  /** Rejects the operation if any of the affected locations goes below zero. */
   private assertNonNegative(itemId: number, locationIds: (number | null)[]) {
     for (const loc of new Set(locationIds)) {
       if (this.quantityAt(itemId, loc) < 0) {
@@ -174,8 +174,8 @@ export class StockRepo {
   }
 
   /**
-   * Modifica un movimento. Il tipo non cambia; per un inventario cambia solo il motivo.
-   * `locationId` undefined = invariata.
+   * Edits a movement. The type doesn't change; for a count only the reason changes.
+   * `locationId` undefined = unchanged.
    */
   update(
     itemId: number,
@@ -221,7 +221,7 @@ export class StockRepo {
     })();
   }
 
-  /** Elimina un movimento, purché nessuna giacenza diventi negativa. */
+  /** Deletes a movement, provided no stock becomes negative. */
   remove(itemId: number, id: number) {
     this.sqlite.transaction(() => {
       const m = this.get(itemId, id);
@@ -230,7 +230,7 @@ export class StockRepo {
     })();
   }
 
-  /** Elenco generale con filtri; `locationIds` = sottoalbero già risolto. */
+  /** General list with filters; `locationIds` = subtree already resolved. */
   listAll(f: {
     itemId?: number;
     type?: MovementType;

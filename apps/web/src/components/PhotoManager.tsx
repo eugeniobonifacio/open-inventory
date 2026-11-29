@@ -12,7 +12,7 @@ import { Lightbox } from './Lightbox';
 import { PhotoEditor } from './PhotoEditor';
 import { PhotoPicker } from './PhotoPicker';
 
-/** Incolla (Ctrl+V) e trascina immagini sulla pagina, come nella v3. */
+/** Paste (Ctrl+V) and drag images onto the page, as in v3. */
 function usePasteAndDrop(onFiles: (files: File[]) => void) {
   const [dragging, setDragging] = useState(false);
   useEffect(() => {
@@ -65,7 +65,7 @@ function Section({
   );
 }
 
-/** Foto di un componente già salvato: upload immediato, riordino, copertina, eliminazione. */
+/** Photos of an already saved part: immediate upload, reordering, cover, deletion. */
 export function PhotoManager({ itemId, images }: { itemId: number; images: ItemImage[] }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -202,7 +202,7 @@ export const toDrafts = (files: File[]): DraftPhoto[] =>
 export const revokeDrafts = (drafts: DraftPhoto[]) =>
   drafts.forEach((d) => URL.revokeObjectURL(d.url));
 
-/** Foto scelte prima che il componente esista: restano in memoria e si caricano dopo il salvataggio. */
+/** Photos chosen before the part exists: kept in memory and uploaded after saving. */
 export function DraftPhotos({
   drafts,
   onChange,

@@ -10,7 +10,7 @@ const png = (w: number, h: number, color = '#ff0000') =>
     .png()
     .toBuffer();
 
-/** JPEG con orientamento EXIF 6 (ruotato di 90°) e un tag GPS da rimuovere. */
+/** JPEG with EXIF orientation 6 (rotated 90°) and a GPS tag to strip. */
 const rotatedJpegWithGps = () =>
   sharp({ create: { width: 400, height: 200, channels: 3, background: '#00ff00' } })
     .jpeg()
@@ -146,7 +146,7 @@ describe('foto dei componenti', () => {
     expect(replaced.urls.thumb).not.toBe(first.urls.thumb);
     expect((await file(first.urls.full)).statusCode).toBe(404);
     const item = (await call<Item>(app, 'GET', `/api/items/${itemId}`)).body;
-    expect(item.images[0]!.id).toBe(first.id); // resta la copertina
+    expect(item.images[0]!.id).toBe(first.id); // still the cover
 
     const bad = multipart([{ filename: 'x.jpg', type: 'image/jpeg', data: Buffer.from('nope') }]);
     const r2 = await app.inject({
@@ -155,7 +155,7 @@ describe('foto dei componenti', () => {
       ...bad,
     });
     expect(r2.statusCode).toBe(415);
-    expect((await file(replaced.urls.thumb)).statusCode).toBe(200); // la foto valida resta
+    expect((await file(replaced.urls.thumb)).statusCode).toBe(200); // the valid photo remains
   });
 
   it('404 per componente inesistente', async () => {

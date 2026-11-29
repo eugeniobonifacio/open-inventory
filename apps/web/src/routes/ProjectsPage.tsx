@@ -8,7 +8,7 @@ import { ProjectCard } from '../components/Projects';
 import { Button, EmptyState, inputClass, PageHeader, Spinner } from '../components/ui';
 import { errorMessage } from '../lib/errors';
 
-/** Elenco progetti: in Consulta solo lettura, in Gestione anche creazione. */
+/** Project list: read-only in Browse mode, creation too in Manage mode. */
 export function ProjectsPage() {
   const { t } = useTranslation();
   const manage = useMode() === 'manage';

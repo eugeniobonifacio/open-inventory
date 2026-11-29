@@ -10,13 +10,14 @@ import { TreeManagerPage } from './routes/manage/TreeManagerPage';
 import { SuppliersPage } from './routes/manage/SuppliersPage';
 import { RegistryPage } from './routes/manage/RegistryPage';
 import { ProjectsPage } from './routes/ProjectsPage';
+import { SettingsPage } from './routes/SettingsPage';
 import { ProjectPage } from './routes/browse/ProjectPage';
 import { ProjectEditPage } from './routes/manage/ProjectEditPage';
 import { MovementsPage, validateMovementSearch } from './routes/MovementsPage';
 
 const rootRoute = createRootRoute({ component: Layout });
 
-// --- Consulta ---
+// --- Browse mode ---
 const searchRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
@@ -38,13 +39,18 @@ const projectsRoute = createRoute({
   path: '/projects',
   component: ProjectsPage,
 });
+const settingsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/settings',
+  component: SettingsPage,
+});
 const projectRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/projects/$id',
   component: ProjectPage,
 });
 
-// --- Gestione (/manage/*) ---
+// --- Manage mode (/manage/*) ---
 const manageRoute = createRoute({ getParentRoute: () => rootRoute, path: '/manage' });
 const manageIndexRoute = createRoute({
   getParentRoute: () => manageRoute,
@@ -115,6 +121,7 @@ export const routeTree = rootRoute.addChildren([
   locationsRoute,
   projectsRoute,
   projectRoute,
+  settingsRoute,
   movementsRoute,
   manageRoute.addChildren([
     manageIndexRoute,

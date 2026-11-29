@@ -11,7 +11,7 @@ import { call, makeApp, multipart, type App } from './helpers.js';
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
 const HTML = Buffer.from('<!doctype html><script>alert(1)</script>');
 
-/** Server HTTP locale che imita i siti dei produttori. */
+/** Local HTTP server that mimics manufacturers' sites. */
 let site: http.Server;
 let base: string;
 beforeAll(async () => {
@@ -42,7 +42,7 @@ describe('documenti', () => {
   let app: App & { dataDir: string };
   let itemId: number;
 
-  // I campi vanno prima del file: il multipart li legge in ordine.
+  // The fields go before the file: multipart reads them in order.
   const upload = async (filename: string, data: Buffer, fields: Record<string, string> = {}) => {
     const boundary = '----oitest';
     const parts = Object.entries(fields).map(
@@ -86,7 +86,7 @@ describe('documenti', () => {
     expect(f.headers['content-type']).toBe('application/pdf');
     expect(f.headers['content-disposition']).toMatch(/^inline; filename="lm317.pdf"/);
     expect(f.rawPayload.equals(PDF)).toBe(true);
-    // Il titolo predefinito è il nome del file.
+    // The default title is the file name.
     const plain = await upload('schema.pdf', PDF);
     expect(plain.body.title).toBe('schema.pdf');
     expect((await get(`${doc.body.url}?download`)).headers['content-disposition']).toMatch(

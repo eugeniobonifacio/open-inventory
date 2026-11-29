@@ -5,7 +5,7 @@ import { useTree } from '../../api/hooks';
 import { EmptyState, PageHeader, Spinner } from '../../components/ui';
 import { depth, subtreeCounts } from '../../lib/tree';
 
-/** Ubicazioni in sola lettura: un tocco apre la ricerca filtrata su quel punto. */
+/** Read-only locations: a tap opens the search filtered on that spot. */
 export function LocationsPage() {
   const { t } = useTranslation();
   const tree = useTree('locations');

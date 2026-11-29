@@ -4,9 +4,9 @@ export interface Config {
   port: number;
   host: string;
   dataDir: string;
-  /** Directory con la web app buildata; se assente il server espone solo le API. */
+  /** Directory with the built web app; if missing, the server exposes only the API. */
   webDir: string | null;
-  /** Valuta dei prezzi, codice ISO 4217. */
+  /** Price currency, ISO 4217 code. */
   currency: string;
 }
 

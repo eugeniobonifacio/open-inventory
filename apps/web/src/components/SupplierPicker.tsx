@@ -7,7 +7,7 @@ import { Button, inputClass } from './ui';
 
 const NEW = '__new';
 
-/** Tendina nativa (comoda su telefono) con creazione al volo di un nuovo fornitore. */
+/** Native dropdown (handy on phones) with on-the-fly creation of a new supplier. */
 export function SupplierPicker({
   value,
   onChange,

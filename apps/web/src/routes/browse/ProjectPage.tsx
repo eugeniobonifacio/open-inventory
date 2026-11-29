@@ -7,7 +7,7 @@ import { EmptyState, PageHeader, Spinner } from '../../components/ui';
 
 const route = getRouteApi('/projects/$id');
 
-/** Scheda progetto in sola lettura (Consulta). */
+/** Read-only project page (Browse mode). */
 export function ProjectPage() {
   const { t } = useTranslation();
   const { id } = route.useParams();

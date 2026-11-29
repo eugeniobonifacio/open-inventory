@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useConfig } from '../api/suppliers';
 import { formatPrice } from './format';
 
-/** Formatta un prezzo nella valuta configurata sul server. */
+/** Formats a price in the currency configured on the server. */
 export function useFormatPrice() {
   const { i18n } = useTranslation();
   const config = useConfig();

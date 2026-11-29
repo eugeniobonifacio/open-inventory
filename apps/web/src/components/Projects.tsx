@@ -23,7 +23,7 @@ export function StatusBadge({ status }: { status: ProjectStatus }) {
   );
 }
 
-/** Esemplari costruibili: verde se almeno uno, rosso se zero. */
+/** Buildable units: green if at least one, red if zero. */
 export function Buildable({ n }: { n: number | null }) {
   const { t } = useTranslation();
   if (n === null) return <span className="text-xs text-slate-400">{t('projects.emptyBom')}</span>;
@@ -53,7 +53,7 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
   );
 }
 
-/** Riepilogo in cima alla scheda progetto: costruibili e costo stimato. */
+/** Summary at the top of the project page: buildable units and estimated cost. */
 export function ProjectStats({ project }: { project: Project }) {
   const { t } = useTranslation();
   const price = useFormatPrice();
@@ -80,7 +80,7 @@ export function ProjectStats({ project }: { project: Project }) {
   );
 }
 
-/** Riga della distinta: identica nelle due modalità (in Gestione con azioni a destra). */
+/** BOM line: identical in both modes (in Manage mode with actions on the right). */
 export function BomRow({
   line,
   builds = 1,

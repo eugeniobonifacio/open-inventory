@@ -15,8 +15,8 @@ export const useDocumentTypes = () =>
   });
 
 /**
- * Per i PDF prova a creare l'anteprima della prima pagina. Se non riesce (PDF protetto, browser
- * senza supporto…) il documento resta valido, solo senza miniatura.
+ * For PDFs, tries to create a preview of the first page. If that fails (protected PDF, browser
+ * without support…) the document is still valid, just without a thumbnail.
  */
 async function attachPdfThumb(itemId: number, doc: ItemDocument, data?: ArrayBuffer) {
   if (doc.mimeType !== 'application/pdf') return doc;
@@ -52,7 +52,7 @@ export function useUploadDocument(itemId: number) {
       docType?: string;
     }) => {
       const form = new FormData();
-      // I campi prima del file: il server li legge in ordine.
+      // Fields before the file: the server reads them in order.
       if (title) form.append('title', title);
       if (docType) form.append('docType', docType);
       form.append('file', file, file.name);

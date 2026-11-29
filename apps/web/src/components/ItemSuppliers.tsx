@@ -10,7 +10,7 @@ import { useToast } from '../lib/toast';
 import { SupplierPicker } from './SupplierPicker';
 import { Button, Field, inputClass } from './ui';
 
-/** Una riga fornitore: nome, codice, link esterno, ultimo prezzo. Identica nelle due modalità. */
+/** A supplier row: name, code, external link, last price. Identical in both modes. */
 function SupplierRow({ link, actions }: { link: ItemSupplier; actions?: React.ReactNode }) {
   const { t, i18n } = useTranslation();
   const price = useFormatPrice();
@@ -54,7 +54,7 @@ function SupplierRow({ link, actions }: { link: ItemSupplier; actions?: React.Re
   );
 }
 
-/** Fornitori del componente, sola lettura (Consulta). */
+/** The part's suppliers, read-only (Browse mode). */
 export function SupplierList({ item }: { item: Item }) {
   const { t } = useTranslation();
   if (item.suppliers.length === 0) return null;
@@ -70,7 +70,7 @@ export function SupplierList({ item }: { item: Item }) {
   );
 }
 
-/** Fornitori del componente in Gestione: collega, modifica codice/link, scollega. */
+/** The part's suppliers in Manage mode: link, edit code/link, unlink. */
 export function SupplierManager({ item }: { item: Item }) {
   const { t } = useTranslation();
   const toast = useToast();

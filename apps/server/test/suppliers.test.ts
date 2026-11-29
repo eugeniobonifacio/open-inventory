@@ -66,11 +66,11 @@ describe('fornitori e prezzi', () => {
     expect(await names('6186')).toEqual(['Regolatore AMS1117']);
     expect(await names('lcsc')).toEqual(['Regolatore AMS1117']);
 
-    // Un solo collegamento per fornitore.
+    // Only one link per supplier.
     const dup = await call(app, 'POST', `/api/items/${itemId}/suppliers`, { supplierId: lcsc.id });
     expect(dup.status).toBe(409);
 
-    // Rinominare il fornitore aggiorna la ricerca.
+    // Renaming the supplier updates the search.
     await call(app, 'PUT', `/api/suppliers/${lcsc.id}`, { name: 'JLC Parts' });
     expect(await names('jlc')).toEqual(['Regolatore AMS1117']);
 
@@ -82,7 +82,7 @@ describe('fornitori e prezzi', () => {
     expect((await stockIn({ supplierId: lcsc.id, unitPrice: 0.12 })).status).toBe(201);
     await stockIn({ supplierId: mouser.id, unitPrice: 0.35 });
     await stockIn({ supplierId: lcsc.id, unitPrice: 0.1 });
-    await stockIn({}); // senza prezzo: non cambia l'ultimo prezzo
+    await stockIn({}); // no price: the last price doesn't change
 
     const item = await getItem();
     expect(item.suppliers.map((s) => [s.supplier.name, s.lastPrice?.unitPrice])).toEqual([
@@ -113,7 +113,7 @@ describe('fornitori e prezzi', () => {
     const link = (await getItem()).suppliers[0]!;
     await call(app, 'DELETE', `/api/items/${itemId}/suppliers/${link.id}`);
     expect((await call(app, 'DELETE', `/api/suppliers/${lcsc.id}`)).status).toBe(204);
-    // Il movimento resta, senza fornitore.
+    // The movement stays, without a supplier.
     const list = (await call<MovementList>(app, 'GET', `/api/items/${itemId}/movements`)).body;
     expect(list.movements[0]).toMatchObject({ supplier: null, unitPrice: 1 });
   });

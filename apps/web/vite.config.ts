@@ -8,8 +8,8 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    // Installabile come app (icona, schermo intero). Il service worker si attiva solo in HTTPS
-    // o su localhost: in LAN via http l'app funziona normalmente, solo senza installazione.
+    // Installable as an app (icon, full screen). The service worker only activates over HTTPS
+    // or on localhost: on the LAN over http the app works normally, just without installation.
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
@@ -17,7 +17,6 @@ export default defineConfig({
         name: 'Open Inventory',
         short_name: 'Inventory',
         description: 'Lab components inventory',
-        lang: 'it',
         start_url: '/',
         scope: '/',
         display: 'standalone',
@@ -36,14 +35,14 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // pdf.js si carica solo per le anteprime dei documenti: niente pre-cache.
+        // pdf.js is loaded only for document previews: no pre-cache.
         globIgnores: ['**/pdf*'],
         navigateFallback: '/index.html',
-        // I dati non si mettono mai in cache: sempre dal server.
+        // Data is never cached: always from the server.
         navigateFallbackDenylist: [/^\/api\//, /^\/files\//],
         runtimeCaching: [
           {
-            // Foto e miniature: URL immutabili, cache sicura (utile anche con rete lenta).
+            // Photos and thumbnails: immutable URLs, safe caching (also useful on a slow network).
             urlPattern: ({ url }) => url.pathname.startsWith('/files/'),
             handler: 'CacheFirst',
             options: {
@@ -56,7 +55,7 @@ export default defineConfig({
     }),
   ],
   server: {
-    host: true, // raggiungibile dallo smartphone in LAN
+    host: true, // reachable from a smartphone on the LAN
     proxy: {
       '/api': `http://127.0.0.1:${process.env.API_PORT ?? 3000}`,
       '/files': `http://127.0.0.1:${process.env.API_PORT ?? 3000}`,

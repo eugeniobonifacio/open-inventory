@@ -5,8 +5,8 @@ import { loadConfig } from './config.js';
 
 const config = loadConfig();
 
-// Errore chiaro subito, invece di un fallimento al primo salvataggio. Si prova a scrivere davvero:
-// su alcuni filesystem (es. cartelle condivise di Docker Desktop) access(W_OK) risponde il falso.
+// Clear error right away, instead of a failure on the first save. We actually try to write:
+// on some filesystems (e.g. Docker Desktop shared folders) access(W_OK) gives a wrong answer.
 try {
   fs.mkdirSync(config.dataDir, { recursive: true });
   const probe = path.join(config.dataDir, `.write-test-${process.pid}`);

@@ -1,6 +1,6 @@
 import { PATH_SEPARATOR } from '@open-inventory/shared';
 
-/** Minuscolo senza accenti: per confronti lato client coerenti con la ricerca del server. */
+/** Lowercase without accents: for client-side comparisons consistent with the server search. */
 export const fold = (s: string) =>
   s
     .normalize('NFD')
@@ -17,7 +17,7 @@ export const parsePath = (s: string) =>
 export const PATH_JOIN = ' › ';
 export const formatPath = (path: string[]) => path.join(PATH_JOIN);
 
-/** Tutte le parole della query compaiono (come sottostringa) nel testo. */
+/** All words of the query appear (as substrings) in the text. */
 export function matchesAll(text: string, query: string) {
   const t = fold(text);
   return fold(query)

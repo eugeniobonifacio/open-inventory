@@ -39,10 +39,10 @@ export const inputClass =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200 md:text-sm';
 
 /**
- * Campo con etichetta. Per un singolo input basta il default (<label>).
- * Per controlli composti (selettori con liste e pulsanti) usare `group`: dentro un <label> il
- * browser inoltra i clic sulle opzioni al primo pulsante contenuto, con effetti indesiderati
- * (es. annullare la scelta appena fatta).
+ * Labeled field. For a single input the default (<label>) is enough.
+ * For composite controls (pickers with lists and buttons) use `group`: inside a <label> the
+ * browser forwards clicks on the options to the first contained button, with unwanted effects
+ * (e.g. undoing the choice just made).
  */
 export function Field({
   label,

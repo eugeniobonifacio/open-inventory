@@ -6,7 +6,7 @@ import type { ItemImage } from '@open-inventory/shared';
 import type { PendingUpload } from '../api/images';
 import { Lightbox } from './Lightbox';
 
-/** Galleria della scheda (Consulta): copertina grande + striscia di miniature. */
+/** Part page gallery (Browse mode): large cover + thumbnail strip. */
 export function Gallery({
   images,
   pending = [],
@@ -16,8 +16,8 @@ export function Gallery({
 }) {
   const { t } = useTranslation();
   const [current, setCurrent] = useState(0);
-  // Quando arriva una foto nuova (es. appena scattata) la si mostra subito, invece di lasciarla
-  // in fondo alla striscia di miniature.
+  // When a new photo arrives (e.g. just taken) it is shown right away, instead of leaving it
+  // at the end of the thumbnail strip.
   const [knownIds, setKnownIds] = useState(() => images.map((i) => i.id));
   const ids = images.map((i) => i.id);
   if (ids.join() !== knownIds.join()) {

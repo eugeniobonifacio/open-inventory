@@ -3,7 +3,7 @@ import { createBackup, itemsCsv } from '../export.js';
 
 const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
 
-/** /api/backup e /api/export: dati in uscita. */
+/** /api/backup and /api/export: outgoing data. */
 export async function dataRoutes(app: FastifyInstance, { filesRoot }: { filesRoot: string }) {
   app.get('/backup', async (_req, reply) => {
     const zip = await createBackup(app.db.$client, filesRoot);

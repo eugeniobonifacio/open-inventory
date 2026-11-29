@@ -19,26 +19,26 @@ interface Props {
   empty?: ReactNode;
 }
 
-/** Ricerca + filtri + risultati: lo stesso blocco in Consulta e in Gestione. */
+/** Search + filters + results: the same block in Browse mode and Manage mode. */
 export function Catalog({ filters, onFiltersChange, itemLink, empty }: Props) {
   const { t } = useTranslation();
   const urlQ = filters.q ?? '';
   const [text, setText] = useState(urlQ);
   const [syncedQ, setSyncedQ] = useState(urlQ);
-  // L'URL cambiato dall'esterno (indietro, link "ubicazione") riallinea il testo.
+  // A URL changed from outside (back, "location" link) realigns the text.
   if (urlQ !== syncedQ) {
     setSyncedQ(urlQ);
     if (text.trim() !== urlQ) setText(urlQ);
   }
 
-  // Il testo digitato aggiorna l'URL con debounce.
+  // Typed text updates the URL with a debounce.
   const q = useDebounced(text.trim());
   useEffect(() => {
     if (q !== urlQ) onFiltersChange({ ...filters, q: q || undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
-  // "Mostra altri" riparte da una pagina quando cambiano i filtri.
+  // "Show more" restarts from one page when the filters change.
   const filtersKey = JSON.stringify(filters);
   const [page, setPage] = useState({ key: filtersKey, limit: PAGE });
   const limit = page.key === filtersKey ? page.limit : PAGE;

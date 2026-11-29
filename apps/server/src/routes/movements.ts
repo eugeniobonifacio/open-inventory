@@ -10,8 +10,8 @@ const page = z.object({
 });
 
 /**
- * /api/items/:id/movements — la risposta include la giacenza aggiornata.
- * Modifica ed eliminazione solo dalla Gestione; mai giacenze negative.
+ * /api/items/:id/movements — the response includes the updated stock.
+ * Editing and deleting only from Manage mode; stock never goes negative.
  */
 export async function movementRoutes(app: FastifyInstance) {
   const snapshot = (id: number) => {
@@ -45,7 +45,7 @@ export async function movementRoutes(app: FastifyInstance) {
   });
 }
 
-/** /api/movements — elenco generale (sola lettura; le modifiche passano dal componente). */
+/** /api/movements — general list (read-only; changes go through the part). */
 export async function allMovementsRoutes(app: FastifyInstance) {
   app.get('/', async (req) => {
     const { locationId, ...q } = movementsQuery.parse(req.query);

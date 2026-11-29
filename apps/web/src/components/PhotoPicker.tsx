@@ -6,14 +6,14 @@ import { imageFilesFrom } from '../lib/image';
 
 interface Props {
   onFiles: (files: File[]) => void;
-  /** Stile per la Consulta (verde) o la Gestione (ambra). */
+  /** Style for Browse mode (green) or Manage mode (amber). */
   tone?: 'browse' | 'manage';
   disabled?: boolean;
 }
 
 /**
- * Due ingressi: "Scatta" apre direttamente la fotocamera posteriore sullo smartphone
- * (capture="environment", funziona anche in HTTP), "Scegli" apre galleria/file, anche multipli.
+ * Two entry points: "Take" opens the rear camera directly on smartphones
+ * (capture="environment", works over HTTP too), "Choose" opens gallery/files, multiple allowed.
  */
 export function PhotoPicker({ onFiles, tone = 'manage', disabled }: Props) {
   const { t } = useTranslation();
@@ -22,7 +22,7 @@ export function PhotoPicker({ onFiles, tone = 'manage', disabled }: Props) {
 
   const handle = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = imageFilesFrom(e.target.files);
-    e.target.value = ''; // permette di riselezionare lo stesso file
+    e.target.value = ''; // allows selecting the same file again
     if (files.length) onFiles(files);
   };
 
@@ -53,7 +53,7 @@ export function PhotoPicker({ onFiles, tone = 'manage', disabled }: Props) {
         <ImagePlus className="size-5" aria-hidden />
         {t('photos.choose')}
       </button>
-      {/* Invisibili ma non display:none: più affidabile su alcuni browser mobili (Firefox Android). */}
+      {/* Invisible but not display:none: more reliable on some mobile browsers (Firefox Android). */}
       <input
         ref={cameraRef}
         type="file"

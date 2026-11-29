@@ -11,7 +11,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Visualizzatore a schermo intero: frecce/tastiera su desktop, swipe su smartphone. */
+/** Full-screen viewer: arrows/keyboard on desktop, swipe on smartphone. */
 export function Lightbox({ images, index, onIndex, onClose }: Props) {
   const { t } = useTranslation();
   const img = images[index];

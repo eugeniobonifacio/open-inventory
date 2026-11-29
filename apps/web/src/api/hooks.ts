@@ -14,7 +14,7 @@ export interface CatalogFilters {
   q?: string;
   cat?: number;
   loc?: number;
-  /** Solo componenti sotto la scorta minima. */
+  /** Only parts below minimum stock. */
   low?: boolean;
 }
 
@@ -39,7 +39,7 @@ export function useSearch(f: CatalogFilters, limit = 50) {
   });
 }
 
-/** `id` null = nessun componente scelto (la query resta ferma). */
+/** `id` null = no part selected (the query stays idle). */
 export const useItem = (id: number | null) =>
   useQuery({
     queryKey: keys.item(id ?? 0),
@@ -56,7 +56,7 @@ export const useSuggestions = () =>
 export const useTree = (kind: TreeKind) =>
   useQuery({ queryKey: keys.tree(kind), queryFn: () => api<TreeNode[]>(`/${kind}`) });
 
-/** Dopo ogni scrittura: alberi (conteggi) e componenti (percorsi) possono essere cambiati. */
+/** After every write: trees (counts) and parts (paths) may have changed. */
 function useInvalidateCatalog() {
   const qc = useQueryClient();
   return () =>

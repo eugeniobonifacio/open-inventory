@@ -16,7 +16,7 @@ const img = (id: number): ItemImage => ({
 
 const CASSETTO = { id: 7, path: ['Lab', 'Cassetto'] };
 
-/** Server finto con lo stretto necessario per le schede: componente, foto e movimenti. */
+/** Fake server with the bare minimum for part pages: part, photos and movements. */
 function fakeServer() {
   let stock = 3;
   const posted: unknown[] = [];
@@ -123,14 +123,14 @@ describe('scheda in Consulta', () => {
 
     expect(document.querySelector('img[src="/m1.webp"]')).not.toBeNull();
     expect(screen.getByText(/^(Giacenza|Stock)$/).parentElement).toHaveTextContent('3 pz');
-    // Niente input file, niente movimenti: l'unica azione è il passaggio esplicito a Gestione.
+    // No file input, no movements: the only action is the explicit switch to Manage mode.
     expect(document.querySelector('input[type="file"]')).toBeNull();
     expect(screen.queryByRole('button', { name: /movimento|movement/i })).toBeNull();
     expect(screen.getByRole('link', { name: /Modifica|Edit/ })).toHaveAttribute(
       'href',
       '/manage/items/1',
     );
-    // Lo storico si vede ma non si apre.
+    // The history is visible but doesn't open.
     expect(await screen.findByText('doppio')).toBeInTheDocument();
     expect(screen.getByText('doppio').closest('[role="button"]')).toBeNull();
   });
@@ -149,7 +149,7 @@ describe('giacenza in Gestione', () => {
     await userEvent.type(within(dialog).getByRole('textbox', { name: /Quantità|Quantity/ }), '5');
 
     const confirm = within(dialog).getByRole('button', { name: /^(Carica|Add stock)$/ });
-    expect(confirm).toBeDisabled(); // manca il motivo
+    expect(confirm).toBeDisabled(); // the reason is missing
 
     await userEvent.type(
       within(dialog).getByRole('textbox', { name: /Motivo|Reason/ }),

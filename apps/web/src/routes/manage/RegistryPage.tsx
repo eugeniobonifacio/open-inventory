@@ -6,7 +6,7 @@ import { useSuppliers } from '../../api/suppliers';
 import { PageHeader } from '../../components/ui';
 import { REGISTRY } from '../../components/nav';
 
-/** Anagrafiche (Gestione): categorie, ubicazioni, fornitori. */
+/** Lists (Manage mode): categories, locations, suppliers. */
 export function RegistryPage() {
   const { t } = useTranslation();
   const counts: Record<string, number | undefined> = {
@@ -46,7 +46,7 @@ export function RegistryPage() {
           ] as const
         ).map(([href, Icon, label, hint]) => (
           <li key={href}>
-            {/* Download diretto: il server risponde con Content-Disposition: attachment. */}
+            {/* Direct download: the server responds with Content-Disposition: attachment. */}
             <a
               href={href}
               download

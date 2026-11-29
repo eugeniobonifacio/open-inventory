@@ -38,8 +38,8 @@ const PAGE = 50;
 const TYPES: (MovementType | undefined)[] = [undefined, 'in', 'out', 'adjust'];
 
 /**
- * Elenco generale dei movimenti. In Consulta è in sola lettura; in Gestione un movimento si apre
- * per modificarlo o eliminarlo. Il filtro per componente arriva dal link "Vedi tutti" della scheda.
+ * General list of movements. Read-only in Browse mode; in Manage mode a movement opens
+ * to edit or delete it. The part filter comes from the part page's "See all" link.
  */
 export function MovementsPage() {
   const { t } = useTranslation();
@@ -231,7 +231,7 @@ function ItemChip({ id, onClear }: { id: number; onClear: () => void }) {
   );
 }
 
-/** Il dialogo di modifica ha bisogno del componente completo (giacenze, unità, ultimo prezzo). */
+/** The edit dialog needs the full part (stock, unit, last price). */
 function EditMovement({ movement, onClose }: { movement: MovementWithItem; onClose: () => void }) {
   const item = useItem(movement.item.id);
   if (!item.data) return null;

@@ -27,9 +27,9 @@ interface ItemRow {
   min_stock: number;
   created_at: string;
   updated_at: string;
-  /** Solo nelle query di elenco: file_key della copertina. */
+  /** List queries only: file_key of the cover photo. */
   cover_key?: string | null;
-  /** Calcolata con STOCK_SQL. */
+  /** Computed with STOCK_SQL. */
   stock: number;
 }
 
@@ -135,7 +135,7 @@ export class ItemsRepo {
     ];
   }
 
-  /** Crea il componente; `initialQuantity` > 0 diventa un carico motivato sull'ubicazione principale. */
+  /** Creates the part; `initialQuantity` > 0 becomes a stock-in with a reason on the main location. */
   create(data: ItemData, initialQuantity = 0, initialReason?: string): number {
     this.checkRefs(data);
     const id = this.sqlite.transaction(() => {
@@ -174,8 +174,8 @@ export class ItemsRepo {
   }
 
   /**
-   * Registra un movimento. Per un carico con fornitore: il fornitore deve esistere e,
-   * se non è ancora collegato al componente, lo diventa (e l'indice di ricerca si aggiorna).
+   * Records a movement. For a stock-in with a supplier: the supplier must exist and,
+   * if not yet linked to the part, it becomes linked (and the search index is updated).
    */
   addMovement(itemId: number, m: NewMovement) {
     this.assertExists(itemId);
@@ -201,7 +201,7 @@ export class ItemsRepo {
     return movement;
   }
 
-  /** Verifica che il componente esista (404 altrimenti). */
+  /** Checks that the part exists (404 otherwise). */
   assertExists(id: number) {
     if (!this.sqlite.prepare(`SELECT 1 FROM items WHERE id = ?`).get(id)) throw notFound('Item');
   }
@@ -213,7 +213,7 @@ export class ItemsRepo {
     await this.files.removeItem(id);
   }
 
-  /** Ricerca unica: testo libero (FTS5 a prefisso + sottostringa sul codice) e filtri per sottoalbero. */
+  /** Single search: free text (FTS5 prefix match + substring on the code) and subtree filters. */
   search({ q, categoryId, locationId, lowStock, limit, offset }: SearchParams) {
     const where: string[] = [];
     const params: unknown[] = [];
@@ -230,7 +230,7 @@ export class ItemsRepo {
       params.push(JSON.stringify(this.categories.subtreeIds(categoryId)));
     }
     if (locationId !== undefined) {
-      // Ubicazione principale oppure giacenza presente in quel punto (o nei sotto-livelli).
+      // Main location, or stock present at that spot (or in its sub-levels).
       const ids = JSON.stringify(this.locations.subtreeIds(locationId));
       where.push(
         `(i.location_id IN (SELECT value FROM json_each(?))
@@ -242,7 +242,7 @@ export class ItemsRepo {
     }
     if (lowStock) where.push(`(i.min_stock > 0 AND ${STOCK_SQL} < i.min_stock)`);
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-    // Corrispondenza esatta sul codice in cima, poi alfabetico.
+    // Exact match on the code first, then alphabetical.
     const order = `ORDER BY (lower(i.sku) = lower(?)) DESC, i.name COLLATE NOCASE, i.id`;
 
     const total = (
@@ -261,7 +261,7 @@ export class ItemsRepo {
     return { items: rows.map((r) => this.toSummary(r, refs)), total };
   }
 
-  /** Chiavi dei parametri già usate, per i suggerimenti nel form. */
+  /** Parameter keys already in use, for suggestions in the form. */
   parameterKeys(): string[] {
     return (
       this.sqlite

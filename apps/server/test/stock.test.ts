@@ -65,7 +65,7 @@ describe('giacenze e movimenti', () => {
     const adj = await move(it.id, { type: 'adjust', quantity: 2, locationId: scatola.id });
     expect(adj.status).toBe(201);
     expect(adj.body.movement).toMatchObject({ type: 'adjust', delta: -1 });
-    expect(adj.body.stock).toBe(12.3); // niente residui in virgola mobile
+    expect(adj.body.stock).toBe(12.3); // no floating-point leftovers
     expect(adj.body.stockByLocation.map((l) => [l.location?.id, l.quantity])).toEqual([
       [cassetto.id, 10.3],
       [scatola.id, 2],
@@ -165,7 +165,7 @@ describe('giacenze e movimenti', () => {
       expect(res.body.stockByLocation.map((l) => [l.location?.id, l.quantity])).toEqual([
         [scatola.id, 12],
       ]);
-      // Il fornitore viene collegato al componente.
+      // The supplier gets linked to the part.
       const full = (await call<Item>(app, 'GET', `/api/items/${it.id}`)).body;
       expect(full.suppliers.map((s) => s.supplier.name)).toEqual(['LCSC']);
     });
@@ -232,7 +232,7 @@ describe('giacenze e movimenti', () => {
     expect((await get(`itemId=${led.id}`)).total).toBe(2);
     expect((await get('type=in')).total).toBe(2);
     expect((await get(`supplierId=${lcsc.id}`)).movements.map((m) => m.item.name)).toEqual(['LED']);
-    // "Lab" contiene "Cassetto": il filtro include i sotto-livelli.
+    // "Lab" contains "Cassetto": the filter includes sub-levels.
     expect((await get(`locationId=${cassetto.parentId}`)).total).toBe(2);
     expect((await get('limit=1&offset=1')).movements.map((m) => m.item.name)).toEqual([
       'Resistenza',
@@ -251,7 +251,7 @@ describe('giacenze e movimenti', () => {
     expect((await move(it.id, { type: 'in', quantity: 1, date: '15/03/2026' })).status).toBe(400);
     expect((await move(it.id, { type: 'in', quantity: 1, date: '2026-02-31x' })).status).toBe(400);
 
-    // La data si corregge anche dopo.
+    // The date can also be corrected later.
     const res = await call<Snapshot>(app, 'PUT', `/api/items/${it.id}/movements/${oggi.id}`, {
       note: 'acquisto',
       date: '2026-01-10',
@@ -269,7 +269,7 @@ describe('giacenze e movimenti', () => {
       unitPrice: 0.2,
       date: '2026-06-01',
     });
-    // Inserito dopo, ma l'acquisto è più vecchio.
+    // Inserted later, but the purchase is older.
     await move(it.id, {
       type: 'in',
       quantity: 10,

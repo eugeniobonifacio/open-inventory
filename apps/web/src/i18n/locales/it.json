@@ -1,4 +1,7 @@
 {
+  "language": {
+    "name": "Italiano"
+  },
   "app": {
     "name": "Open Inventory"
   },
@@ -15,7 +18,8 @@
     "categories": "Categorie",
     "suppliers": "Fornitori",
     "movements": "Movimenti",
-    "registry": "Anagrafiche"
+    "registry": "Anagrafiche",
+    "label": "Navigazione principale"
   },
   "common": {
     "edit": "Modifica",
@@ -236,7 +240,16 @@
     "upload": "Carica",
     "import": "Importa",
     "added": "Aggiunto «{{title}}»",
-    "confirmDelete": "Eliminare il documento «{{title}}»?"
+    "confirmDelete": "Eliminare il documento «{{title}}»?",
+    "typeSuggestions": [
+      "datasheet",
+      "manuale",
+      "schema",
+      "application note",
+      "modello 3D",
+      "certificato",
+      "firmware"
+    ]
   },
   "projects": {
     "new": "Nuovo progetto",
@@ -287,5 +300,19 @@
     "backupHint": "ZIP con database, foto e documenti. Per ripristinarlo: ferma il server ed estrailo nella cartella dati.",
     "exportItems": "Esporta componenti (CSV)",
     "exportItemsHint": "Per Excel o LibreOffice: giacenze, ubicazioni, fornitori e ultimo prezzo."
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "language": "Lingua",
+    "languageHint": "La scelta vale per questo browser. Senza una scelta si usa la lingua del browser.",
+    "helpTranslate": "Aiuta a tradurre Open Inventory",
+    "about": "Informazioni",
+    "version": "Versione",
+    "license": "Licenza",
+    "source": "Codice sorgente"
+  },
+  "units": {
+    "default": "pz",
+    "suggestions": ["pz", "m", "cm", "g", "kg", "ml", "l", "conf", "rotolo"]
   }
 }

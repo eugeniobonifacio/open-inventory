@@ -10,7 +10,7 @@ export function modeFromPath(pathname: string): Mode {
     : 'browse';
 }
 
-/** La modalità è derivata dall'URL: niente stato nascosto, i link sono condivisibili. */
+/** The mode is derived from the URL: no hidden state, links are shareable. */
 export function useMode(): Mode {
   return useRouterState({ select: (s) => modeFromPath(s.location.pathname) });
 }

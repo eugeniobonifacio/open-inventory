@@ -11,8 +11,8 @@ import { EmptyState, PageHeader, PathText, Spinner } from '../../components/ui';
 const route = getRouteApi('/items/$id');
 
 /**
- * Scheda in sola lettura (Consulta): nessuna azione che modifica i dati, nemmeno foto o giacenza.
- * Ogni modifica passa esplicitamente dalla Gestione (pulsante "Modifica").
+ * Read-only part page (Browse mode): no action that modifies data, not even photos or stock.
+ * Every change goes explicitly through Manage mode ("Edit" button).
  */
 export function ItemPage() {
   const { t } = useTranslation();

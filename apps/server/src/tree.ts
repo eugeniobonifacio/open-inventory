@@ -3,8 +3,8 @@ import type { TreeKind, TreeNode } from '@open-inventory/shared';
 import { HttpError, notFound } from './errors.js';
 
 /**
- * Operazioni comuni alle due tabelle gerarchiche (categorie e ubicazioni).
- * Il nome della tabella viene solo da TreeKind, mai dall'input utente.
+ * Operations shared by the two hierarchical tables (categories and locations).
+ * The table name only ever comes from TreeKind, never from user input.
  */
 export class TreeRepo {
   private readonly itemFk: string;
@@ -53,7 +53,7 @@ export class TreeRepo {
     return node;
   }
 
-  /** Id del nodo e di tutti i suoi discendenti. */
+  /** Ids of the node and all its descendants. */
   subtreeIds(id: number): number[] {
     return (
       this.sqlite
@@ -98,11 +98,11 @@ export class TreeRepo {
     if (children.n > 0) {
       throw new HttpError(409, 'has_children', 'Remove or move the sub-entries first');
     }
-    // I componenti collegati restano, senza categoria/ubicazione (FK ON DELETE SET NULL).
+    // Linked parts stay, without category/location (FK ON DELETE SET NULL).
     this.sqlite.prepare(`DELETE FROM ${this.kind} WHERE id = ?`).run(id);
   }
 
-  /** Risolve un percorso per nome (case-insensitive), creando i livelli mancanti. */
+  /** Resolves a path by name (case-insensitive), creating the missing levels. */
   ensurePath(path: string[]): number {
     return this.sqlite.transaction(() => {
       let parentId: number | null = null;
@@ -118,7 +118,7 @@ export class TreeRepo {
     })();
   }
 
-  /** Id dei componenti collegati al sottoalbero (per reindicizzarli dopo una rinomina). */
+  /** Ids of the parts linked to the subtree (to reindex them after a rename). */
   itemIdsInSubtree(id: number): number[] {
     const ids = this.subtreeIds(id);
     return (

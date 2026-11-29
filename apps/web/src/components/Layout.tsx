@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { Search } from 'lucide-react';
+import { Search, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { useMode } from './mode';
@@ -14,7 +14,7 @@ export function Layout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
 
-  /** Porta all'elenco componenti della modalità corrente e mette il cursore nella ricerca. */
+  /** Goes to the part list of the current mode and puts the cursor in the search. */
   const openSearch = async () => {
     const to = manage ? '/manage' : '/';
     if (pathname !== to) await navigate({ to });
@@ -62,18 +62,33 @@ export function Layout() {
                 </Link>
               ))}
           </nav>
-          <div className="ml-auto hidden md:block">
+          <div className="ml-auto hidden items-center gap-2 md:flex">
             <ModeSwitch />
+            <Link
+              to="/settings"
+              className="rounded-full p-2 hover:bg-white/10"
+              aria-label={t('settings.title')}
+              title={t('settings.title')}
+            >
+              <Settings className="size-5" aria-hidden />
+            </Link>
           </div>
-          {/* Smartphone: ricerca sempre a portata di pollice. */}
+          {/* Smartphone: search always within thumb reach. */}
           <button
             type="button"
             onClick={() => void openSearch()}
-            className="-mr-2 ml-auto rounded-full p-2 hover:bg-white/10 md:hidden"
+            className="ml-auto rounded-full p-2 hover:bg-white/10 md:hidden"
             aria-label={t('search.open')}
           >
             <Search className="size-6" aria-hidden />
           </button>
+          <Link
+            to="/settings"
+            className="-mr-2 rounded-full p-2 hover:bg-white/10 md:hidden"
+            aria-label={t('settings.title')}
+          >
+            <Settings className="size-6" aria-hidden />
+          </Link>
         </div>
       </header>
 
@@ -81,10 +96,10 @@ export function Layout() {
         <Outlet />
       </main>
 
-      {/* Bottom nav: solo smartphone, raggiungibile col pollice */}
+      {/* Bottom nav: smartphone only, reachable with the thumb */}
       <nav
         className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
-        aria-label="Navigazione"
+        aria-label={t('nav.label')}
       >
         <ul
           className="grid"

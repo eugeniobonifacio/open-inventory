@@ -1,17 +1,17 @@
-/** Quantità leggibile: niente decimali inutili, separatore locale. */
+/** Readable quantity: no needless decimals, locale separator. */
 export const formatQty = (n: number, lang?: string) =>
   new Intl.NumberFormat(lang, { maximumFractionDigits: 3 }).format(n);
 
 export const formatDateTime = (sqliteUtc: string, lang?: string) =>
-  // SQLite CURRENT_TIMESTAMP è UTC senza fuso: "2026-11-28 18:41:34".
+  // SQLite CURRENT_TIMESTAMP is UTC without a time zone: "2026-11-28 18:41:34".
   new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(
     new Date(sqliteUtc.replace(' ', 'T') + 'Z'),
   );
 
-/** Accetta virgola o punto; restituisce NaN se non è un numero. */
+/** Accepts comma or dot; returns NaN if it's not a number. */
 export const parseQty = (s: string) => (s.trim() === '' ? NaN : Number(s.trim().replace(',', '.')));
 
-/** Prezzo unitario: fino a 4 decimali (componenti da pochi centesimi), almeno 2. */
+/** Unit price: up to 4 decimals (parts costing a few cents), at least 2. */
 export const formatPrice = (n: number, currency: string, lang?: string) =>
   new Intl.NumberFormat(lang, {
     style: 'currency',
@@ -20,13 +20,13 @@ export const formatPrice = (n: number, currency: string, lang?: string) =>
     maximumFractionDigits: 4,
   }).format(n);
 
-/** Data di calendario YYYY-MM-DD, senza fuso (è un giorno, non un istante). */
+/** Calendar date YYYY-MM-DD, without time zone (it's a day, not an instant). */
 export const formatDay = (isoDay: string, lang?: string) => {
   const [y, m, d] = isoDay.split('-').map(Number);
   return new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(new Date(y!, m! - 1, d!));
 };
 
-/** Dimensione file leggibile (KB/MB). */
+/** Readable file size (KB/MB). */
 export const formatBytes = (n: number, lang?: string) => {
   const units = ['B', 'KB', 'MB', 'GB'];
   let i = 0;

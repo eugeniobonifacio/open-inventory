@@ -78,7 +78,7 @@ describe('backup ed export', () => {
   it('csvField', () => {
     expect(csvField(null)).toBe('');
     expect(csvField(1.5)).toBe('1.5');
-    expect(csvField(-3)).toBe('-3'); // i numeri negativi restano numeri
+    expect(csvField(-3)).toBe('-3'); // negative numbers stay numbers
     expect(csvField('-3')).toBe("'-3");
     expect(csvField('a,b')).toBe('"a,b"');
     expect(csvField('a\nb')).toBe('"a\nb"');

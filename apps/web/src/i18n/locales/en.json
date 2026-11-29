@@ -1,4 +1,7 @@
 {
+  "language": {
+    "name": "English"
+  },
   "app": {
     "name": "Open Inventory"
   },
@@ -15,7 +18,8 @@
     "categories": "Categories",
     "suppliers": "Suppliers",
     "movements": "Movements",
-    "registry": "Lists"
+    "registry": "Lists",
+    "label": "Main navigation"
   },
   "common": {
     "edit": "Edit",
@@ -236,7 +240,16 @@
     "upload": "Upload",
     "import": "Import",
     "added": "Added “{{title}}”",
-    "confirmDelete": "Delete document “{{title}}”?"
+    "confirmDelete": "Delete document “{{title}}”?",
+    "typeSuggestions": [
+      "datasheet",
+      "manual",
+      "schematic",
+      "application note",
+      "3D model",
+      "certificate",
+      "firmware"
+    ]
   },
   "projects": {
     "new": "New project",
@@ -287,5 +300,19 @@
     "backupHint": "ZIP with database, photos and documents. To restore: stop the server and extract it into the data directory.",
     "exportItems": "Export parts (CSV)",
     "exportItemsHint": "For Excel or LibreOffice: stock, locations, suppliers and last price."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "languageHint": "The choice applies to this browser. Without one, the browser language is used.",
+    "helpTranslate": "Help translate Open Inventory",
+    "about": "About",
+    "version": "Version",
+    "license": "License",
+    "source": "Source code"
+  },
+  "units": {
+    "default": "pcs",
+    "suggestions": ["pcs", "m", "cm", "g", "kg", "ml", "l", "pack", "reel"]
   }
 }

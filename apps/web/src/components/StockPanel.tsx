@@ -30,7 +30,7 @@ import { SupplierPicker } from './SupplierPicker';
 import { TreeSelect } from './TreeSelect';
 import { Button, Field, inputClass, PathText } from './ui';
 
-/** Giacenza in sola lettura: totale e righe per ubicazione. Usata in Consulta e in Gestione. */
+/** Read-only stock: total and rows per location. Used in Browse mode and Manage mode. */
 export function StockSummary({ item, actions }: { item: Item; actions?: React.ReactNode }) {
   const { t, i18n } = useTranslation();
   return (
@@ -84,7 +84,7 @@ export function StockSummary({ item, actions }: { item: Item; actions?: React.Re
   );
 }
 
-/** Gestione della giacenza: ogni variazione è un movimento con motivo; i movimenti si correggono o eliminano. */
+/** Stock management: every change is a movement with a reason; movements can be corrected or deleted. */
 export function StockManager({ item }: { item: Item }) {
   const { t } = useTranslation();
   const [dialog, setDialog] = useState<Movement | 'new' | null>(null);
@@ -118,9 +118,9 @@ const TYPES: { type: MovementType; icon: typeof Plus }[] = [
 ];
 
 /**
- * Nuovo movimento, oppure modifica/eliminazione di uno esistente (`movement`).
- * Senza `item` (elenco Movimenti): si sceglie il componente nel pannello e si può registrare in serie
- * ("Registra e continua" mantiene tipo, data, motivo e fornitore).
+ * New movement, or edit/deletion of an existing one (`movement`).
+ * Without `item` (Movements list): the part is chosen in the panel and entries can be recorded in a series
+ * ("Save and continue" keeps type, date, reason and supplier).
  */
 export function MovementDialog({
   item: fixedItem,
@@ -139,8 +139,8 @@ export function MovementDialog({
   const editing = movement !== undefined;
   const batch = !fixedItem;
 
-  // Componente scelto nel pannello (solo in serie). Il riepilogo basta per proporre l'ubicazione;
-  // il componente completo serve per giacenze e ultimo prezzo.
+  // Part chosen in the panel (series only). The summary is enough to suggest the location;
+  // the full part is needed for stock and last price.
   const [picked, setPicked] = useState<ItemSummary | null>(null);
   const loaded = useItem(batch && picked ? picked.id : null);
   const item = fixedItem ?? (picked && loaded.data?.id === picked.id ? loaded.data : undefined);
@@ -155,9 +155,9 @@ export function MovementDialog({
   );
   const [qty, setQty] = useState(editing ? String(Math.abs(movement.delta)).replace('.', ',') : '');
   const [reason, setReason] = useState(movement?.note ?? '');
-  // Data effettiva (es. d'acquisto): proposta oggi, modificabile.
+  // Actual date (e.g. purchase date): defaults to today, editable.
   const [date, setDate] = useState(movement?.date ?? today());
-  // Solo per i carichi. Nuovo carico: si propone il fornitore dell'ultimo prezzo pagato.
+  // Stock-ins only. New stock-in: suggests the supplier of the last price paid.
   const [supplierId, setSupplierId] = useState<number | null>(
     editing ? (movement.supplier?.id ?? null) : (fixedItem?.lastPrice?.supplier?.id ?? null),
   );
@@ -170,15 +170,15 @@ export function MovementDialog({
 
   const pick = (it: ItemSummary | null) => {
     setPicked(it);
-    // Ubicazione proposta: quella principale del componente.
+    // Suggested location: the part's main location.
     if (it) setLocationId(it.location?.id ?? null);
   };
 
-  // Un inventario esistente: la variazione dipendeva dalla giacenza di allora, si corregge solo il motivo.
+  // An existing count: the change depended on the stock at that time, only the reason can be corrected.
   const onlyReason = editing && type === 'adjust';
   const here =
     item?.stockByLocation.find((l) => (l.location?.id ?? null) === locationId)?.quantity ?? 0;
-  // Modificando un prelievo, la sua quantità torna disponibile nella sua ubicazione.
+  // When editing a take, its quantity becomes available again at its location.
   const available =
     editing && type === 'out' && (movement.location?.id ?? null) === locationId
       ? here + Math.abs(movement.delta)
@@ -237,7 +237,7 @@ export function MovementDialog({
           const sign = m.delta > 0 ? '+' : '−';
           const summary = `${sign}${formatQty(Math.abs(m.delta), i18n.language)} ${item.unit}`;
           if (!again) return done(`${summary} · ${item.name}`);
-          // In serie: si azzera solo ciò che cambia da un componente all'altro.
+          // In a series: reset only what changes from one part to the next.
           setRegistered((r) => [`${summary} · ${item.name}`, ...r]);
           setPicked(null);
           setQty('');
@@ -250,7 +250,7 @@ export function MovementDialog({
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    // Il pannello è in un portal: senza questo il submit risalirebbe a un eventuale form esterno.
+    // The panel is in a portal: without this the submit would bubble up to an enclosing form, if any.
     e.stopPropagation();
     save(false);
   };
@@ -439,7 +439,7 @@ export function MovementDialog({
   );
 }
 
-/** Una riga di movimento: identica nella scheda e nell'elenco generale. */
+/** A movement row: identical on the part page and in the general list. */
 export function MovementRow({
   movement: m,
   unit,
@@ -448,9 +448,9 @@ export function MovementRow({
 }: {
   movement: Movement;
   unit: string;
-  /** Nell'elenco generale: il componente a cui si riferisce. */
+  /** In the general list: the part it refers to. */
   itemName?: React.ReactNode;
-  /** Solo Gestione: la riga si apre per modificarla o eliminarla. */
+  /** Manage mode only: the row opens to edit or delete it. */
   onSelect?: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -503,8 +503,8 @@ export function MovementRow({
 const RECENT = 5;
 
 /**
- * Ultimi movimenti del componente. Il resto si vede nell'elenco generale, già filtrato sul componente.
- * Con `onSelect` (solo Gestione) ogni riga si apre per modificarla o eliminarla.
+ * Latest movements of the part. The rest is visible in the general list, already filtered on the part.
+ * With `onSelect` (Manage mode only) each row opens to edit or delete it.
  */
 export function MovementHistory({
   item,
