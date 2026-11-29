@@ -59,6 +59,9 @@ Installing it as an app (home-screen icon, full screen, offline app shell) requi
 is a browser rule. Put it behind a reverse proxy with a certificate (Caddy, Traefik, nginx) or use a
 private network tool that provides HTTPS, such as Tailscale.
 
+See [docs/reverse-proxy.md](docs/reverse-proxy.md) for Caddy, nginx and Traefik examples and
+for what does and doesn't work over plain HTTP.
+
 ## Configuration
 
 | Variable   | Default                      | Description                               |
