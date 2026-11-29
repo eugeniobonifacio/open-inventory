@@ -55,6 +55,23 @@ for `linux/amd64` and `linux/arm64` (Raspberry Pi 4/5).
 
 To build the image yourself: `docker build -t open-inventory .`
 
+## Updating
+
+Back up first (see [Backup and restore](#backup-and-restore)), then pull the new image and recreate
+the container:
+
+```sh
+docker compose pull && docker compose up -d        # with Compose
+# or: docker pull ghcr.io/eugeniobonifacio/open-inventory:latest, then re-run the container
+```
+
+Database migrations run automatically at startup. Read the [changelog](CHANGELOG.md) before
+upgrading. Downgrading to an older version is not supported: restore the backup taken before the
+upgrade instead.
+
+To stay on a release line, use a version tag instead of `latest`: `X.Y` gets fixes for that line,
+`X.Y.Z` never changes. `edge` follows the development branch and isn't meant for production.
+
 ## Using it from a phone
 
 Open `http://<host>:8080` from a phone on the same network. Taking photos works over plain HTTP.
@@ -65,6 +82,39 @@ private network tool that provides HTTPS, such as Tailscale.
 
 See [docs/reverse-proxy.md](docs/reverse-proxy.md) for Caddy, nginx and Traefik examples and
 for what does and doesn't work over plain HTTP.
+
+## Running without Docker
+
+Requirements: Node.js 26+ and pnpm 10.
+
+```sh
+git clone https://github.com/eugeniobonifacio/open-inventory.git && cd open-inventory
+git checkout vX.Y.Z                  # a release tag
+pnpm install --frozen-lockfile
+pnpm build
+DATA_DIR=/var/lib/open-inventory WEB_DIR=apps/web/dist PORT=8080 node apps/server/dist/index.js
+```
+
+Example systemd unit (`/etc/systemd/system/open-inventory.service`):
+
+```ini
+[Unit]
+Description=Open Inventory
+After=network.target
+
+[Service]
+User=inventory
+WorkingDirectory=/opt/open-inventory
+Environment=NODE_ENV=production DATA_DIR=/var/lib/open-inventory WEB_DIR=/opt/open-inventory/apps/web/dist PORT=8080
+ExecStart=/usr/bin/node apps/server/dist/index.js
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+To update: back up, `git fetch --tags && git checkout <new tag>`, `pnpm install --frozen-lockfile`,
+`pnpm build`, restart the service.
 
 ## Configuration
 
@@ -127,6 +177,7 @@ already been applied anywhere: add a new one instead.
   (`feat:`, `fix:`, `docs:`, …).
 - CI must be green: lint, typecheck, tests, build.
 - Translations are welcome: see [docs/translations.md](docs/translations.md).
+- Releases: see [docs/releasing.md](docs/releasing.md). Planned work: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 
