@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
+Tags, plus release and upgrade documentation.
+
 ### Added
 
 - **Tags**: free, case-insensitive labels on parts, across categories. Tag field with suggestions in
@@ -13,6 +17,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   part pages (tap to filter); _Manage → Lists → Tags_ to rename (renaming onto an existing tag
   merges them) or delete. Tags are searchable as text and exported in the CSV. Unused tags are
   removed automatically.
+- **Documentation**: [docs/releasing.md](docs/releasing.md) (release and hotfix procedure),
+  [docs/ROADMAP.md](docs/ROADMAP.md) (planned work), README sections on updating and on running
+  without Docker (with a systemd example).
+
+### Upgrade notes
+
+- A database migration adds the tag tables and rebuilds the search index at startup. It runs
+  automatically; back up before upgrading as usual.
 
 ## [0.2.0] - 2026-11-29
 
@@ -68,6 +80,7 @@ First public version: a complete rewrite of Open Inventory.
   for checks and image publishing.
 - Italian and English user interface.
 
-[Unreleased]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.2.0...develop
+[Unreleased]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.3.0...develop
+[0.3.0]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eugeniobonifacio/open-inventory/releases/tag/v0.1.0

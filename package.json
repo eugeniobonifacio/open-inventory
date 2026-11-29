@@ -1,7 +1,7 @@
 {
   "name": "open-inventory",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "GPL-3.0-or-later",
   "description": "Self-hosted lab components inventory: catalog, photos, stock, suppliers, documents and project BOMs.",
   "homepage": "https://github.com/eugeniobonifacio/open-inventory",
