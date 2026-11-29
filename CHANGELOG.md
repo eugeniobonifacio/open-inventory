@@ -4,6 +4,33 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-29
+
+Internationalization and deployment documentation.
+
+### Added
+
+- **Settings page** (gear icon in the header): pick the interface language (saved in the
+  browser), plus version, license and source links.
+- **Language detection**: saved choice, then the browser's preferred languages (exact tag, then
+  base language), then English. `<html lang>` follows the active language.
+- **Translations as files**: languages are discovered from `apps/web/src/i18n/locales/*.json` and
+  loaded on demand. Tests check that every language has the same keys and placeholders as English.
+  See [docs/translations.md](docs/translations.md).
+- **Reverse proxy guide** ([docs/reverse-proxy.md](docs/reverse-proxy.md)): requirements, what
+  works over plain HTTP, Caddy, nginx and Traefik examples.
+
+### Changed
+
+- The unit proposed for new parts, the unit suggestions and the document type suggestions follow
+  the interface language (e.g. `pz`/`pcs`, `manuale`/`manual`).
+- Source code comments and test names are in English.
+- README, `docker-compose.yml` and links point to `ghcr.io/eugeniobonifacio/open-inventory`.
+
+### Fixed
+
+- The bottom navigation label and the web app manifest no longer have a hardcoded language.
+
 ## [0.1.0] - 2026-11-29
 
 First public version: a complete rewrite of Open Inventory.
@@ -31,4 +58,5 @@ First public version: a complete rewrite of Open Inventory.
   for checks and image publishing.
 - Italian and English user interface.
 
+[0.2.0]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eugeniobonifacio/open-inventory/releases/tag/v0.1.0
