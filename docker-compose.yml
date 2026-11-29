@@ -2,7 +2,7 @@
 #   docker compose up -d     then open http://<host>:8080
 services:
   open-inventory:
-    image: ghcr.io/OWNER/open-inventory:latest # or `build: .` to build from source
+    image: ghcr.io/eugeniobonifacio/open-inventory:latest # or `build: .` to build from source
     restart: unless-stopped
     ports:
       - '8080:8080'

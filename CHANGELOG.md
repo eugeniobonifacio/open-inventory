@@ -31,4 +31,4 @@ First public version: a complete rewrite of Open Inventory.
   for checks and image publishing.
 - Italian and English user interface.
 
-[0.1.0]: https://github.com/OWNER/open-inventory/releases/tag/v0.1.0
+[0.1.0]: https://github.com/eugeniobonifacio/open-inventory/releases/tag/v0.1.0

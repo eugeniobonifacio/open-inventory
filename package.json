@@ -4,6 +4,14 @@
   "version": "0.1.0",
   "license": "GPL-3.0-or-later",
   "description": "Self-hosted lab components inventory: catalog, photos, stock, suppliers, documents and project BOMs.",
+  "homepage": "https://github.com/eugeniobonifacio/open-inventory",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eugeniobonifacio/open-inventory.git"
+  },
+  "bugs": {
+    "url": "https://github.com/eugeniobonifacio/open-inventory/issues"
+  },
   "type": "module",
   "packageManager": "pnpm@10.15.1",
   "engines": {
