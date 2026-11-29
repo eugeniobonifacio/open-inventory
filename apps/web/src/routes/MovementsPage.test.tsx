@@ -77,8 +77,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Movimenti in Gestione', () => {
-  it('registra in serie più componenti mantenendo tipo, data e motivo', async () => {
+describe('Movements in Manage mode', () => {
+  it('records several parts in a series keeping type, date and reason', async () => {
     const server = fakeServer();
     vi.stubGlobal('fetch', server);
     const router = createRouter({

@@ -7,7 +7,7 @@ describe('/api/items', () => {
   beforeEach(async () => (app = await makeApp()));
   afterEach(() => app.close());
 
-  it('CRUD completo con valori di default', async () => {
+  it('full CRUD with default values', async () => {
     const created = await call<Item>(app, 'POST', '/api/items', {
       name: 'Regolatore LM317',
       sku: 'LM317T',
@@ -29,7 +29,7 @@ describe('/api/items', () => {
     expect((await call(app, 'GET', `/api/items/${id}`)).status).toBe(404);
   });
 
-  it('valida input, codice unico e riferimenti', async () => {
+  it('validates input, unique code and references', async () => {
     expect((await call(app, 'POST', '/api/items', { name: '' })).status).toBe(400);
     await call(app, 'POST', '/api/items', { name: 'A', sku: 'X1' });
     expect((await call(app, 'POST', '/api/items', { name: 'B', sku: 'X1' })).status).toBe(409);
@@ -39,7 +39,7 @@ describe('/api/items', () => {
   });
 });
 
-describe('ricerca', () => {
+describe('search', () => {
   let app: App;
   let cassetto: TreeNode;
   let armadio: TreeNode;
@@ -78,29 +78,29 @@ describe('ricerca', () => {
   });
   afterEach(() => app.close());
 
-  it('senza testo elenca tutto in ordine alfabetico', async () => {
+  it('without text lists everything alphabetically', async () => {
     expect(await search('')).toEqual(['Regolatore LM317', 'Resistenza 10k', 'Saldatore elettrico']);
   });
 
-  it('prefisso, più parole in AND', async () => {
+  it('prefix match, multiple words ANDed', async () => {
     expect(await search('q=resi')).toEqual(['Resistenza 10k']);
     expect(await search('q=regol%20tensione')).toEqual(['Regolatore LM317']);
     expect(await search('q=regol%20saldatore')).toEqual([]);
   });
 
-  it('ignora gli accenti in entrambe le direzioni', async () => {
+  it('ignores accents in both directions', async () => {
     expect(await search('q=piu')).toEqual(['Saldatore elettrico']);
     expect(await search(`q=${encodeURIComponent('elèttrico')}`)).toEqual(['Saldatore elettrico']);
   });
 
-  it('trova per codice (anche sottostringa), parametro, categoria e ubicazione', async () => {
+  it('finds by code (also substring), parameter, category and location', async () => {
     expect(await search('q=317')).toEqual(['Regolatore LM317']);
     expect(await search('q=TO-220')).toEqual(['Regolatore LM317']);
     expect(await search('q=passivi')).toEqual(['Resistenza 10k']);
     expect(await search('q=armadio')).toEqual(['Resistenza 10k']);
   });
 
-  it('i filtri includono i sotto-livelli', async () => {
+  it('filters include sub-levels', async () => {
     expect(await search(`locationId=${armadio.id}`)).toEqual(['Resistenza 10k']);
     const root = (await call<TreeNode[]>(app, 'GET', '/api/categories')).body.find(
       (n) => n.name === 'Passivi',
@@ -108,7 +108,7 @@ describe('ricerca', () => {
     expect(await search(`categoryId=${root.id}`)).toEqual(['Resistenza 10k']);
   });
 
-  it("rinominare un'ubicazione aggiorna la ricerca", async () => {
+  it('renaming a location updates the search', async () => {
     await call(app, 'PUT', `/api/locations/${armadio.id}`, {
       name: 'Scaffale',
       parentId: armadio.parentId,
@@ -117,14 +117,14 @@ describe('ricerca', () => {
     expect(await search('q=scaffale')).toEqual(['Resistenza 10k']);
   });
 
-  it('caratteri speciali non rompono la query', async () => {
+  it('special characters do not break the query', async () => {
     for (const q of ['"', 'a"b', '*', 'NOT', '(x', '%', '_']) {
       const res = await call(app, 'GET', `/api/items?q=${encodeURIComponent(q)}`);
       expect(res.status).toBe(200);
     }
   });
 
-  it('il codice esatto viene prima', async () => {
+  it('exact code match comes first', async () => {
     await call(app, 'POST', '/api/items', { name: 'Adattatore', description: 'per LM317T' });
     expect((await search('q=LM317T'))[0]).toBe('Regolatore LM317');
   });

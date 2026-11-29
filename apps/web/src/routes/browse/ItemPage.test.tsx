@@ -115,8 +115,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('scheda in Consulta', () => {
-  it('è in sola lettura: mostra giacenza e foto, nessun comando che modifica', async () => {
+describe('part page in Browse mode', () => {
+  it('is read-only: shows stock and photos, no commands that modify', async () => {
     vi.stubGlobal('fetch', fakeServer());
     renderAt('/items/1');
     await screen.findByText('Arduino');
@@ -136,8 +136,8 @@ describe('scheda in Consulta', () => {
   });
 });
 
-describe('giacenza in Gestione', () => {
-  it('un movimento richiede il motivo e lo invia al server', async () => {
+describe('stock in Manage mode', () => {
+  it('a movement requires a reason and sends it to the server', async () => {
     const server = fakeServer();
     vi.stubGlobal('fetch', server);
     renderAt('/manage/items/1');
@@ -171,7 +171,7 @@ describe('giacenza in Gestione', () => {
     ]);
   });
 
-  it('un movimento dello storico si apre e si elimina', async () => {
+  it('a movement in the history opens and can be deleted', async () => {
     const server = fakeServer();
     vi.stubGlobal('fetch', server);
     vi.stubGlobal('confirm', () => true);

@@ -17,7 +17,7 @@ interface Snapshot {
   stockByLocation: StockLine[];
 }
 
-describe('giacenze e movimenti', () => {
+describe('stock and movements', () => {
   let app: App;
   let cassetto: TreeNode;
   let scatola: TreeNode;
@@ -47,7 +47,7 @@ describe('giacenze e movimenti', () => {
   });
   afterEach(() => app.close());
 
-  it("quantità iniziale = carico sull'ubicazione principale", async () => {
+  it('initial quantity = stock-in at the main location', async () => {
     const it = await item({ name: 'R 10k', locationId: cassetto.id, initialQuantity: 100 });
     expect(it.stock).toBe(100);
     expect(it.stockByLocation).toEqual([
@@ -57,7 +57,7 @@ describe('giacenze e movimenti', () => {
     expect(list.movements).toMatchObject([{ type: 'in', delta: 100 }]);
   });
 
-  it('carico, scarico e rettifica per ubicazione; la principale viene prima', async () => {
+  it('stock-in, take and count per location; the main location comes first', async () => {
     const it = await item({ name: 'Filo', unit: 'm', locationId: cassetto.id });
     await move(it.id, { type: 'in', quantity: 10.5 });
     await move(it.id, { type: 'in', quantity: 3, locationId: scatola.id });
@@ -72,7 +72,7 @@ describe('giacenze e movimenti', () => {
     ]);
   });
 
-  it("non si scarica più di quanto c'è in quell'ubicazione", async () => {
+  it('cannot take more than what is at that location', async () => {
     const it = await item({ name: 'LED', locationId: cassetto.id, initialQuantity: 5 });
     await move(it.id, { type: 'in', quantity: 5, locationId: scatola.id });
     const res = await move(it.id, { type: 'out', quantity: 6 });
@@ -80,19 +80,19 @@ describe('giacenze e movimenti', () => {
     expect((await move(it.id, { type: 'out', quantity: 5 })).status).toBe(201);
   });
 
-  it('movimenti senza effetto vengono rifiutati', async () => {
+  it('movements without effect are rejected', async () => {
     const it = await item({ name: 'LED', initialQuantity: 5 });
     expect((await move(it.id, { type: 'adjust', quantity: 5 })).status).toBe(400);
     expect((await move(it.id, { type: 'in', quantity: 0 })).status).toBe(400);
     expect((await move(it.id, { type: 'in', quantity: -1 })).status).toBe(400);
   });
 
-  it('senza ubicazione principale la giacenza è "senza ubicazione"', async () => {
+  it('without a main location, stock is "no location"', async () => {
     const it = await item({ name: 'Viti', initialQuantity: 50 });
     expect(it.stockByLocation).toEqual([{ location: null, quantity: 50 }]);
   });
 
-  it('il motivo è obbligatorio, anche per la quantità iniziale', async () => {
+  it('the reason is required, also for the initial quantity', async () => {
     const it = await item({ name: 'LED', initialQuantity: 5 });
     expect(it.stockByLocation).toHaveLength(1);
     const list = (await call<MovementList>(app, 'GET', `/api/items/${it.id}/movements`)).body;
@@ -113,7 +113,7 @@ describe('giacenze e movimenti', () => {
     expect(created).toMatchObject({ error: 'validation' });
   });
 
-  describe('modifica ed eliminazione', () => {
+  describe('editing and deleting', () => {
     const list = async (id: number) =>
       (await call<MovementList>(app, 'GET', `/api/items/${id}/movements`)).body.movements;
     const put = (id: number, mid: number, body: Record<string, unknown>) =>
@@ -122,7 +122,7 @@ describe('giacenze e movimenti', () => {
         ...body,
       });
 
-    it('si elimina un carico duplicato', async () => {
+    it('a duplicate stock-in can be deleted', async () => {
       const it = await item({ name: 'LED', locationId: cassetto.id });
       await move(it.id, { type: 'in', quantity: 10 });
       const dup = (await move(it.id, { type: 'in', quantity: 10 })).body.movement!;
@@ -132,7 +132,7 @@ describe('giacenze e movimenti', () => {
       expect(await list(it.id)).toHaveLength(1);
     });
 
-    it('non si elimina né si riduce un carico già prelevato', async () => {
+    it('a stock-in already taken from cannot be deleted or reduced', async () => {
       const it = await item({ name: 'LED', locationId: cassetto.id });
       const carico = (await move(it.id, { type: 'in', quantity: 10 })).body.movement!;
       await move(it.id, { type: 'out', quantity: 8 });
@@ -143,7 +143,7 @@ describe('giacenze e movimenti', () => {
       expect((await put(it.id, carico.id, { quantity: 9 })).body.stock).toBe(1);
     });
 
-    it('modifica quantità, ubicazione, motivo, fornitore e prezzo di un carico', async () => {
+    it('edits quantity, location, reason, supplier and price of a stock-in', async () => {
       const it = await item({ name: 'LED', locationId: cassetto.id });
       const carico = (await move(it.id, { type: 'in', quantity: 10 })).body.movement!;
       const supplier = (await call<{ id: number }>(app, 'POST', '/api/suppliers', { name: 'LCSC' }))
@@ -170,7 +170,7 @@ describe('giacenze e movimenti', () => {
       expect(full.suppliers.map((s) => s.supplier.name)).toEqual(['LCSC']);
     });
 
-    it('un prelievo non riceve fornitore o prezzo; un inventario cambia solo il motivo', async () => {
+    it('a take gets no supplier or price; a count only changes its reason', async () => {
       const it = await item({ name: 'LED', initialQuantity: 10 });
       const out = (await move(it.id, { type: 'out', quantity: 2 })).body.movement!;
       const r1 = await put(it.id, out.id, { quantity: 3, unitPrice: 9 });
@@ -182,7 +182,7 @@ describe('giacenze e movimenti', () => {
       expect(r2.body.stock).toBe(4);
     });
 
-    it('il motivo resta obbligatorio', async () => {
+    it('the reason stays required', async () => {
       const it = await item({ name: 'LED', initialQuantity: 1 });
       const m = (await list(it.id))[0]!;
       const res = await call(app, 'PUT', `/api/items/${it.id}/movements/${m.id}`, { note: ' ' });
@@ -190,7 +190,7 @@ describe('giacenze e movimenti', () => {
     });
   });
 
-  it('filtro sottoscorta e giacenza nei risultati', async () => {
+  it('low-stock filter and stock in results', async () => {
     await item({ name: 'Ok', minStock: 5, initialQuantity: 10 });
     await item({ name: 'Basso', minStock: 5, initialQuantity: 2 });
     await item({ name: 'Senza soglia', initialQuantity: 0 });
@@ -203,7 +203,7 @@ describe('giacenze e movimenti', () => {
     ]);
   });
 
-  it("il filtro per ubicazione trova anche le giacenze fuori dall'ubicazione principale", async () => {
+  it('the location filter also finds stock outside the main location', async () => {
     const it = await item({ name: 'Arduino', locationId: cassetto.id });
     expect(await names(`locationId=${scatola.id}`)).toEqual([]);
     await move(it.id, { type: 'in', quantity: 1, locationId: scatola.id });
@@ -212,7 +212,7 @@ describe('giacenze e movimenti', () => {
     expect(await names(`locationId=${scatola.id}`)).toEqual([]);
   });
 
-  it('elenco generale con filtri per componente, tipo, ubicazione (sotto-livelli) e fornitore', async () => {
+  it('general list with filters by part, type, location (sub-levels) and supplier', async () => {
     const led = await item({ name: 'LED', locationId: cassetto.id });
     const res = await item({ name: 'Resistenza', locationId: scatola.id });
     const lcsc = (await call<{ id: number }>(app, 'POST', '/api/suppliers', { name: 'LCSC' })).body;
@@ -239,7 +239,7 @@ describe('giacenze e movimenti', () => {
     ]);
   });
 
-  it('data del movimento: predefinita oggi, impostabile, ordina lo storico', async () => {
+  it('movement date: defaults to today, can be set, orders the history', async () => {
     const it = await item({ name: 'LED' });
     const oggi = (await move(it.id, { type: 'in', quantity: 1 })).body.movement!;
     expect(oggi.date).toBe(today());
@@ -259,7 +259,7 @@ describe('giacenze e movimenti', () => {
     expect(res.body.movement).toMatchObject({ date: '2026-01-10', delta: 1 });
   });
 
-  it("l'ultimo prezzo è quello dell'acquisto più recente per data, non per inserimento", async () => {
+  it('the last price is the most recent purchase by date, not by insertion', async () => {
     const it = await item({ name: 'LED' });
     const lcsc = (await call<{ id: number }>(app, 'POST', '/api/suppliers', { name: 'LCSC' })).body;
     await move(it.id, {
@@ -282,7 +282,7 @@ describe('giacenze e movimenti', () => {
     expect(full.suppliers[0]!.lastPrice).toMatchObject({ unitPrice: 0.2, date: '2026-06-01' });
   });
 
-  it('paginazione dello storico, più recente prima', async () => {
+  it('history pagination, most recent first', async () => {
     const it = await item({ name: 'LED' });
     for (let q = 1; q <= 5; q++) await move(it.id, { type: 'in', quantity: q });
     const page = (await call<MovementList>(app, 'GET', `/api/items/${it.id}/movements?limit=2`))

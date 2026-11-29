@@ -9,7 +9,7 @@ import type { Item, TreeNode } from '@open-inventory/shared';
 import { csvField } from '../src/export.js';
 import { call, makeApp, multipart, type App } from './helpers.js';
 
-describe('backup ed export', () => {
+describe('backup and export', () => {
   let app: App & { dataDir: string };
   let item: Item;
 
@@ -37,7 +37,7 @@ describe('backup ed export', () => {
   });
   afterEach(() => app.close());
 
-  it('lo ZIP contiene un database valido con i dati e i file caricati', async () => {
+  it('the zip contains a valid database with the data and the uploaded files', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/backup' });
     expect(res.statusCode).toBe(200);
     expect(res.headers['content-type']).toBe('application/zip');
@@ -59,7 +59,7 @@ describe('backup ed export', () => {
     }
   });
 
-  it('CSV dei componenti: intestazioni, virgolette, giacenza, niente formule', async () => {
+  it('parts CSV: headers, quoting, stock, no formulas', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/export/items.csv' });
     expect(res.headers['content-type']).toBe('text/csv; charset=utf-8');
     const text = res.body;

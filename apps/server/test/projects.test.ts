@@ -9,7 +9,7 @@ import type {
 } from '@open-inventory/shared';
 import { call, makeApp, type App } from './helpers.js';
 
-describe('progetti e distinta base', () => {
+describe('projects and bill of materials', () => {
   let app: App;
   let cassetto: TreeNode;
   let scatola: TreeNode;
@@ -45,7 +45,7 @@ describe('progetti e distinta base', () => {
   });
   afterEach(() => app.close());
 
-  it('distinta: righe, esemplari costruibili, costo stimato', async () => {
+  it('BOM: lines, buildable units, estimated cost', async () => {
     const lcsc = (await call<{ id: number }>(app, 'POST', '/api/suppliers', { name: 'LCSC' })).body;
     await call(app, 'POST', `/api/items/${res.id}/movements`, {
       type: 'in',
@@ -69,7 +69,7 @@ describe('progetti e distinta base', () => {
     expect(list).toMatchObject([{ name: 'Semaforo', lineCount: 2, buildable: 3 }]);
   });
 
-  it('un componente compare una sola volta; modifica e rimozione righe', async () => {
+  it('a part appears only once; editing and removing lines', async () => {
     const r1 = await addLine(p.id, { itemId: led.id, quantity: 1 });
     expect((await addLine(p.id, { itemId: led.id, quantity: 2 })).status).toBe(409);
     const lineId = r1.body.lines[0]!.id;
@@ -82,7 +82,7 @@ describe('progetti e distinta base', () => {
     expect(del.body).toMatchObject({ lines: [], buildable: null });
   });
 
-  it("anteprima: prima l'ubicazione principale, poi le altre; segnala cosa manca", async () => {
+  it('preview: main location first, then the others; reports what is missing', async () => {
     await addLine(p.id, { itemId: led.id, quantity: 3 });
     await addLine(p.id, { itemId: res.id, quantity: 2 });
     const plan = (await call<ConsumePlan>(app, 'GET', `/api/projects/${p.id}/plan?builds=2`)).body;
@@ -98,7 +98,7 @@ describe('progetti e distinta base', () => {
     expect(tooMany.lines.find((l) => l.item.name === 'LED')!.missing).toBe(3);
   });
 
-  it('preleva: tutto o niente, movimenti collegati al progetto e filtrabili', async () => {
+  it('take: all or nothing, movements linked to the project and filterable', async () => {
     await addLine(p.id, { itemId: led.id, quantity: 3 });
     await addLine(p.id, { itemId: res.id, quantity: 2 });
 
@@ -134,7 +134,7 @@ describe('progetti e distinta base', () => {
     });
   });
 
-  it('il motivo è obbligatorio e la distinta non può essere vuota', async () => {
+  it('the reason is required and the BOM cannot be empty', async () => {
     expect(
       (await call(app, 'POST', `/api/projects/${p.id}/consume`, { builds: 1, note: 'x' })).status,
     ).toBe(400);
@@ -144,7 +144,7 @@ describe('progetti e distinta base', () => {
     );
   });
 
-  it('un componente in una distinta non si elimina; eliminando il progetto i prelievi restano', async () => {
+  it('a part in a BOM cannot be deleted; deleting the project keeps its takes', async () => {
     await addLine(p.id, { itemId: led.id, quantity: 1 });
     expect((await call(app, 'DELETE', `/api/items/${led.id}`)).status).toBe(409);
     await call(app, 'POST', `/api/projects/${p.id}/consume`, { builds: 1, note: 'x' });
@@ -154,7 +154,7 @@ describe('progetti e distinta base', () => {
     expect((await call(app, 'DELETE', `/api/items/${led.id}`)).status).toBe(204);
   });
 
-  it('nomi progetto unici e stato valido', async () => {
+  it('unique project names and valid status', async () => {
     expect((await call(app, 'POST', '/api/projects', { name: 'semaforo' })).status).toBe(409);
     expect((await call(app, 'POST', '/api/projects', { name: 'X', status: 'boh' })).status).toBe(
       400,

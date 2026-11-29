@@ -10,7 +10,7 @@ describe('health', () => {
   });
   afterAll(() => app.close());
 
-  it('risponde ok e il DB è migrato', async () => {
+  it('answers ok and the DB is migrated', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/health' });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ status: 'ok' });
@@ -22,7 +22,7 @@ describe('health', () => {
     expect(tables).toHaveLength(3);
   });
 
-  it('404 JSON per API sconosciute', async () => {
+  it('JSON 404 for unknown API routes', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/nope' });
     expect(res.statusCode).toBe(404);
   });
