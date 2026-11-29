@@ -9,7 +9,7 @@ import type {
 } from '@open-inventory/shared';
 import { call, makeApp, type App } from './helpers.js';
 
-describe('fornitori e prezzi', () => {
+describe('suppliers and prices', () => {
   let app: App;
   let lcsc: Supplier;
   let mouser: Supplier;
@@ -41,7 +41,7 @@ describe('fornitori e prezzi', () => {
   });
   afterEach(() => app.close());
 
-  it('anagrafica: nomi unici, URL validi, ordinati per nome', async () => {
+  it('list: unique names, valid URLs, sorted by name', async () => {
     expect((await call(app, 'POST', '/api/suppliers', { name: 'lcsc' })).status).toBe(409);
     expect(
       (await call(app, 'POST', '/api/suppliers', { name: 'X', website: 'lcsc.com' })).status,
@@ -50,7 +50,7 @@ describe('fornitori e prezzi', () => {
     expect(list.map((s) => s.name)).toEqual(['LCSC', 'Mouser']);
   });
 
-  it('collegamento con codice e link; cercabile per codice, anche parziale, e per fornitore', async () => {
+  it('link with code and URL; searchable by code (also partial) and supplier', async () => {
     const link = await call<ItemSupplier>(app, 'POST', `/api/items/${itemId}/suppliers`, {
       supplierId: lcsc.id,
       supplierSku: 'C6186',
@@ -78,7 +78,7 @@ describe('fornitori e prezzi', () => {
     expect(await names('C6186')).toEqual([]);
   });
 
-  it('un carico con fornitore e prezzo collega il fornitore e aggiorna gli ultimi prezzi', async () => {
+  it('a stock-in with supplier and price links the supplier and updates last prices', async () => {
     expect((await stockIn({ supplierId: lcsc.id, unitPrice: 0.12 })).status).toBe(201);
     await stockIn({ supplierId: mouser.id, unitPrice: 0.35 });
     await stockIn({ supplierId: lcsc.id, unitPrice: 0.1 });
@@ -95,7 +95,7 @@ describe('fornitori e prezzi', () => {
     expect(list.movements[1]).toMatchObject({ supplier: { name: 'LCSC' }, unitPrice: 0.1 });
   });
 
-  it('fornitore e prezzo solo sui carichi', async () => {
+  it('supplier and price only on stock-ins', async () => {
     await stockIn({});
     const res = await call(app, 'POST', `/api/items/${itemId}/movements`, {
       type: 'out',
@@ -107,7 +107,7 @@ describe('fornitori e prezzi', () => {
     expect((await stockIn({ supplierId: 999 })).status).toBe(404);
   });
 
-  it('un fornitore collegato non si elimina; uno solo usato nei movimenti sì', async () => {
+  it('a linked supplier cannot be deleted; one only used in movements can', async () => {
     await stockIn({ supplierId: lcsc.id, unitPrice: 1 });
     expect((await call(app, 'DELETE', `/api/suppliers/${lcsc.id}`)).status).toBe(409);
     const link = (await getItem()).suppliers[0]!;
@@ -118,7 +118,7 @@ describe('fornitori e prezzi', () => {
     expect(list.movements[0]).toMatchObject({ supplier: null, unitPrice: 1 });
   });
 
-  it('configurazione: valuta', async () => {
+  it('config: currency', async () => {
     expect((await call<AppConfig>(app, 'GET', '/api/config')).body).toEqual({ currency: 'EUR' });
   });
 });

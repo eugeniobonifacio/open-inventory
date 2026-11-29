@@ -38,7 +38,7 @@ beforeAll(async () => {
 });
 afterAll(() => new Promise<void>((r) => site.close(() => r())));
 
-describe('documenti', () => {
+describe('documents', () => {
   let app: App & { dataDir: string };
   let itemId: number;
 
@@ -72,7 +72,7 @@ describe('documenti', () => {
   });
   afterEach(() => app.close());
 
-  it('carica un PDF con titolo e tipo; si apre nel browser', async () => {
+  it('uploads a PDF with title and type; it opens in the browser', async () => {
     const doc = await upload('lm317.pdf', PDF, { title: 'Datasheet TI', docType: 'datasheet' });
     expect(doc.status).toBe(201);
     expect(doc.body).toMatchObject({
@@ -94,7 +94,7 @@ describe('documenti', () => {
     );
   });
 
-  it('un HTML caricato come documento non viene mai aperto dal browser', async () => {
+  it('an HTML file uploaded as a document is never opened by the browser', async () => {
     const doc = await upload('innocuo.pdf', HTML);
     expect(doc.body.mimeType).toBe('application/octet-stream');
     const f = await get(doc.body.url);
@@ -103,7 +103,7 @@ describe('documenti', () => {
     expect(f.headers['x-content-type-options']).toBe('nosniff');
   });
 
-  it('importa da URL: nome dal link o da Content-Disposition, redirect seguiti', async () => {
+  it('imports from URL: name from the link or Content-Disposition, redirects followed', async () => {
     const a = await call<ItemDocument>(app, 'POST', `/api/items/${itemId}/documents/from-url`, {
       url: `${base}/ds/LM317.pdf`,
       docType: 'datasheet',
@@ -124,7 +124,7 @@ describe('documenti', () => {
     expect(c.body.fileName).toBe('LM317.pdf');
   });
 
-  it('URL che porta a una pagina web o non risponde: errore chiaro', async () => {
+  it('URL leading to a web page or not answering: clear error', async () => {
     const page = await call<{ error: string }>(
       app,
       'POST',
@@ -145,7 +145,7 @@ describe('documenti', () => {
     expect(bad.status).toBe(400);
   });
 
-  it('miniatura, modifica, elenco nel componente, eliminazione con file', async () => {
+  it('thumbnail, edit, listing on the part, deletion with files', async () => {
     const doc = (await upload('ds.pdf', PDF)).body;
     const png = await sharp({
       create: { width: 600, height: 800, channels: 3, background: '#fff' },
@@ -183,7 +183,7 @@ describe('documenti', () => {
     expect(fs.readdirSync(docsDir)).toEqual([]);
   });
 
-  it('file vuoto rifiutato', async () => {
+  it('empty file rejected', async () => {
     expect((await upload('vuoto.pdf', Buffer.alloc(0))).status).toBe(400);
   });
 });

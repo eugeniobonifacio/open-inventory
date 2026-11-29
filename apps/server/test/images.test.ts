@@ -18,7 +18,7 @@ const rotatedJpegWithGps = () =>
     .withExif({ IFD3: { GPSLatitudeRef: 'N' } })
     .toBuffer();
 
-describe('foto dei componenti', () => {
+describe('part photos', () => {
   let app: App & { dataDir: string };
   let itemId: number;
 
@@ -40,7 +40,7 @@ describe('foto dei componenti', () => {
   });
   afterEach(() => app.close());
 
-  it('genera tre varianti, ridimensionate, servibili e cacheabili', async () => {
+  it('generates three resized, servable and cacheable variants', async () => {
     const res = await upload([
       { filename: 'big.png', type: 'image/png', data: await png(4000, 3000) },
     ]);
@@ -62,7 +62,7 @@ describe('foto dei componenti', () => {
     }
   });
 
-  it("applica l'orientamento EXIF e rimuove i metadati (GPS)", async () => {
+  it('applies EXIF orientation and strips metadata (GPS)', async () => {
     const data = await rotatedJpegWithGps();
     expect((await sharp(data).metadata()).exif).toBeDefined();
     const res = await upload([{ filename: 'cam.jpg', type: 'image/jpeg', data }]);
@@ -73,7 +73,7 @@ describe('foto dei componenti', () => {
     expect(meta.orientation ?? 1).toBe(1);
   });
 
-  it('rifiuta file che non sono immagini, anche se dichiarati tali', async () => {
+  it('rejects files that are not images, even when declared as such', async () => {
     const res = await upload([
       { filename: 'x.jpg', type: 'image/jpeg', data: Buffer.from('not an image') },
     ]);
@@ -81,7 +81,7 @@ describe('foto dei componenti', () => {
     expect(fs.readdirSync(path.join(app.dataDir, 'files'))).toEqual([]);
   });
 
-  it('ordine: la prima è la copertina; riordino e cover=true', async () => {
+  it('order: the first one is the cover; reordering and cover=true', async () => {
     const a = (await upload([{ filename: 'a.png', type: 'image/png', data: await png(10, 10) }]))
       .body[0]!;
     const b = (await upload([{ filename: 'b.png', type: 'image/png', data: await png(10, 10) }]))
@@ -106,7 +106,7 @@ describe('foto dei componenti', () => {
     expect(search.items[0]!.coverUrl).toBe(c.body[0]!.urls.thumb);
   });
 
-  it("upload multiplo in un'unica richiesta mantiene l'ordine", async () => {
+  it('multiple upload in a single request keeps the order', async () => {
     const res = await upload([
       { filename: '1.png', type: 'image/png', data: await png(10, 10) },
       { filename: '2.png', type: 'image/png', data: await png(20, 20) },
@@ -114,7 +114,7 @@ describe('foto dei componenti', () => {
     expect(res.body.map((i) => i.width)).toEqual([10, 20]);
   });
 
-  it('eliminare foto e componente rimuove anche i file', async () => {
+  it('deleting photos and parts also removes the files', async () => {
     const [img] = (
       await upload([{ filename: 'a.png', type: 'image/png', data: await png(10, 10) }])
     ).body;
@@ -126,7 +126,7 @@ describe('foto dei componenti', () => {
     expect(fs.existsSync(path.join(app.dataDir, 'files', 'items', String(itemId)))).toBe(false);
   });
 
-  it('sostituzione (ritaglio): stesso id e posizione, nuovi URL, vecchi file rimossi', async () => {
+  it('replacement (crop): same id and position, new URLs, old files removed', async () => {
     const first = (
       await upload([{ filename: 'a.png', type: 'image/png', data: await png(400, 300) }])
     ).body[0]!;
@@ -158,7 +158,7 @@ describe('foto dei componenti', () => {
     expect((await file(replaced.urls.thumb)).statusCode).toBe(200); // the valid photo remains
   });
 
-  it('404 per componente inesistente', async () => {
+  it('404 for a missing part', async () => {
     itemId = 999;
     expect(
       (await upload([{ filename: 'a.png', type: 'image/png', data: await png(10, 10) }])).status,

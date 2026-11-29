@@ -8,7 +8,7 @@ describe.each(['categories', 'locations'] as const)('/api/%s', (kind) => {
   afterEach(() => app.close());
   const url = `/api/${kind}`;
 
-  it('crea una gerarchia e restituisce i percorsi', async () => {
+  it('creates a hierarchy and returns the paths', async () => {
     const root = await call<TreeNode>(app, 'POST', url, { name: 'Laboratorio' });
     expect(root.status).toBe(201);
     const child = await call<TreeNode>(app, 'POST', url, {
@@ -20,13 +20,13 @@ describe.each(['categories', 'locations'] as const)('/api/%s', (kind) => {
     expect(list.body.map((n) => n.path.join('/'))).toEqual(['Laboratorio', 'Laboratorio/Armadio']);
   });
 
-  it('nomi unici tra fratelli, senza distinguere maiuscole', async () => {
+  it('unique names among siblings, case-insensitive', async () => {
     await call(app, 'POST', url, { name: 'Armadio' });
     const dup = await call(app, 'POST', url, { name: 'armadio' });
     expect(dup.status).toBe(409);
   });
 
-  it('ensure-path riusa i livelli esistenti e crea quelli mancanti', async () => {
+  it('ensure-path reuses existing levels and creates missing ones', async () => {
     const a = await call<TreeNode>(app, 'POST', `${url}/ensure-path`, {
       path: ['Armadio', 'Cassetto 3'],
     });
@@ -38,14 +38,14 @@ describe.each(['categories', 'locations'] as const)('/api/%s', (kind) => {
     expect((await call<TreeNode[]>(app, 'GET', url)).body).toHaveLength(3);
   });
 
-  it('impedisce i cicli', async () => {
+  it('prevents cycles', async () => {
     const a = await call<TreeNode>(app, 'POST', url, { name: 'A' });
     const b = await call<TreeNode>(app, 'POST', url, { name: 'B', parentId: a.body.id });
     const res = await call(app, 'PUT', `${url}/${a.body.id}`, { name: 'A', parentId: b.body.id });
     expect(res.status).toBe(409);
   });
 
-  it('non elimina un nodo con figli; eliminando una foglia i componenti restano', async () => {
+  it('does not delete a node with children; deleting a leaf keeps its parts', async () => {
     const a = await call<TreeNode>(app, 'POST', url, { name: 'A' });
     const b = await call<TreeNode>(app, 'POST', url, { name: 'B', parentId: a.body.id });
     const fk = kind === 'categories' ? 'categoryId' : 'locationId';

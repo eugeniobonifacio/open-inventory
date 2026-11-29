@@ -45,7 +45,7 @@ afterEach(() => {
 });
 
 describe('TreeSelect', () => {
-  it('filtra per parti del percorso e seleziona', async () => {
+  it('filters by parts of the path and selects', async () => {
     const { onChange } = setup(false);
     await userEvent.click(screen.getByRole('button', { name: 'Scegli' }));
     await userEvent.type(screen.getByRole('combobox'), 'lab arm');
@@ -55,7 +55,7 @@ describe('TreeSelect', () => {
     expect(onChange).toHaveBeenCalledWith(2);
   });
 
-  it('crea il percorso digitato con /', async () => {
+  it('creates the typed path with /', async () => {
     const { onChange, fetchMock } = setup(true);
     await userEvent.click(screen.getByRole('button', { name: 'Scegli' }));
     await screen.findAllByRole('option');
@@ -67,7 +67,7 @@ describe('TreeSelect', () => {
     });
   });
 
-  it('senza allowCreate non propone la creazione', async () => {
+  it('without allowCreate it does not offer creation', async () => {
     setup(false);
     await userEvent.click(screen.getByRole('button', { name: 'Scegli' }));
     await userEvent.type(screen.getByRole('combobox'), 'Nuovo');
