@@ -314,5 +314,16 @@
   "units": {
     "default": "pcs",
     "suggestions": ["pcs", "m", "cm", "g", "kg", "ml", "l", "pack", "reel"]
+  },
+  "tags": {
+    "title": "Tags",
+    "placeholder": "e.g. smd, 5V, audio…",
+    "hint": "Free labels, across categories. Press Enter or comma to add.",
+    "remove": "Remove tag {{name}}",
+    "allHint": "With several tags: parts that have all of them.",
+    "intro": "Free labels on parts. They are created from the part form; a tag without parts disappears on its own. Renaming a tag to another tag name merges the two.",
+    "empty": "No tags yet. Add them from a part form.",
+    "confirmDelete": "Remove tag “{{name}}” from every part?",
+    "merged": "Tags merged"
   }
 }

@@ -314,5 +314,16 @@
   "units": {
     "default": "pz",
     "suggestions": ["pz", "m", "cm", "g", "kg", "ml", "l", "conf", "rotolo"]
+  },
+  "tags": {
+    "title": "Tag",
+    "placeholder": "es. smd, 5V, audio…",
+    "hint": "Etichette libere, trasversali alle categorie. Invio o virgola per aggiungere.",
+    "remove": "Rimuovi il tag {{name}}",
+    "allHint": "Con più tag: componenti che li hanno tutti.",
+    "intro": "Etichette libere sui componenti. Si creano dal form del componente; un tag senza componenti sparisce da solo. Rinominando un tag con il nome di un altro, i due si uniscono.",
+    "empty": "Nessun tag. Aggiungili dal form di un componente.",
+    "confirmDelete": "Togliere il tag «{{name}}» da tutti i componenti?",
+    "merged": "Tag uniti"
   }
 }

@@ -54,6 +54,16 @@ export interface ItemDocument {
   createdAt: string;
 }
 
+export interface TagRef {
+  id: number;
+  name: string;
+}
+
+export interface Tag extends TagRef {
+  /** Parts with this tag. */
+  itemCount: number;
+}
+
 export interface ItemSummary {
   id: number;
   name: string;
@@ -68,6 +78,8 @@ export interface ItemSummary {
   stock: number;
   /** minStock > 0 and stock below the threshold. */
   lowStock: boolean;
+  /** Sorted by name. */
+  tags: TagRef[];
 }
 
 export type MovementType = 'in' | 'out' | 'adjust';

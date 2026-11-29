@@ -6,6 +6,7 @@ import { Gallery } from '../../components/Gallery';
 import { MovementHistory, StockSummary } from '../../components/StockPanel';
 import { SupplierList } from '../../components/ItemSuppliers';
 import { DocumentList } from '../../components/Documents';
+import { TagChip } from '../../components/Tags';
 import { EmptyState, PageHeader, PathText, Spinner } from '../../components/ui';
 
 const route = getRouteApi('/items/$id');
@@ -43,6 +44,13 @@ export function ItemPage() {
           <code className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-sm">
             {it.sku}
           </code>
+        )}
+        {it.tags.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {it.tags.map((tg) => (
+              <TagChip key={tg.id} tag={tg} link />
+            ))}
+          </div>
         )}
       </PageHeader>
 

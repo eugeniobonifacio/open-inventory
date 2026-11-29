@@ -20,6 +20,7 @@ const summary = (id: number, name: string): ItemSummary => ({
   coverUrl: null,
   stock: 10,
   lowStock: false,
+  tags: [],
 });
 const ITEMS = [summary(1, 'LED rosso'), summary(2, 'Resistenza 10k')];
 const full = (s: ItemSummary): Item => ({

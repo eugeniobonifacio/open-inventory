@@ -15,12 +15,14 @@ const SELECT_DOCS = `
          coalesce(cp.path, ''), coalesce(lp.path, ''),
          coalesce((SELECT group_concat(s.name || ' ' || coalesce(x.supplier_sku, ''), ' ')
                      FROM item_suppliers x JOIN suppliers s ON s.id = x.supplier_id
-                    WHERE x.item_id = i.id), '')
+                    WHERE x.item_id = i.id), ''),
+         coalesce((SELECT group_concat(t.name, ' ') FROM item_tags it JOIN tags t ON t.id = it.tag_id
+                    WHERE it.item_id = i.id), '')
     FROM items i
     LEFT JOIN cpath cp ON cp.id = i.category_id
     LEFT JOIN lpath lp ON lp.id = i.location_id`;
 
-const INSERT = `INSERT INTO items_fts (rowid, name, sku, description, notes, params, category, location, suppliers)`;
+const INSERT = `INSERT INTO items_fts (rowid, name, sku, description, notes, params, category, location, suppliers, tags)`;
 
 /** Keeps items_fts in sync. Called after every write that changes the indexed text. */
 export class SearchIndex {

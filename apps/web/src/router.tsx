@@ -9,6 +9,7 @@ import { EditItemPage, NewItemPage } from './routes/manage/ItemFormPage';
 import { TreeManagerPage } from './routes/manage/TreeManagerPage';
 import { SuppliersPage } from './routes/manage/SuppliersPage';
 import { RegistryPage } from './routes/manage/RegistryPage';
+import { TagsPage } from './routes/manage/TagsPage';
 import { ProjectsPage } from './routes/ProjectsPage';
 import { SettingsPage } from './routes/SettingsPage';
 import { ProjectPage } from './routes/browse/ProjectPage';
@@ -103,6 +104,12 @@ const manageProjectRoute = createRoute({
   component: ProjectEditPage,
 });
 
+const manageTagsRoute = createRoute({
+  getParentRoute: () => manageRoute,
+  path: '/tags',
+  component: TagsPage,
+});
+
 const manageRegistryRoute = createRoute({
   getParentRoute: () => manageRoute,
   path: '/registry',
@@ -132,6 +139,7 @@ export const routeTree = rootRoute.addChildren([
     manageSuppliersRoute,
     manageMovementsRoute,
     manageRegistryRoute,
+    manageTagsRoute,
     manageProjectsRoute,
     manageProjectRoute,
   ]),

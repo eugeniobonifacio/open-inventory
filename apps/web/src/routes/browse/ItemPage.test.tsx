@@ -47,6 +47,7 @@ function fakeServer() {
     images: [img(1)],
     stock,
     lowStock: false,
+    tags: [],
     stockByLocation: lines(),
     suppliers: [],
     documents: [],

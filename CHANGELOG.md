@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Tags**: free, case-insensitive labels on parts, across categories. Tag field with suggestions in
+  the part form; tag filter in search (several tags = parts with all of them); tags on cards and
+  part pages (tap to filter); _Manage → Lists → Tags_ to rename (renaming onto an existing tag
+  merges them) or delete. Tags are searchable as text and exported in the CSV. Unused tags are
+  removed automatically.
+
 ## [0.2.0] - 2026-11-29
 
 Internationalization and deployment documentation.
@@ -58,5 +68,6 @@ First public version: a complete rewrite of Open Inventory.
   for checks and image publishing.
 - Italian and English user interface.
 
+[Unreleased]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.2.0...develop
 [0.2.0]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eugeniobonifacio/open-inventory/releases/tag/v0.1.0

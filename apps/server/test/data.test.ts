@@ -66,7 +66,7 @@ describe('backup and export', () => {
     expect(text.startsWith('﻿')).toBe(true);
     const [header, row] = text.slice(1).trim().split('\r\n');
     expect(header).toBe(
-      'id,name,sku,category,location,unit,stock,min_stock,parameters,suppliers,last_price,description,notes',
+      'id,name,sku,category,location,unit,stock,min_stock,parameters,tags,suppliers,last_price,description,notes',
     );
     expect(row).toContain('"LED ""rosso"""');
     expect(row).toContain('Lab / Cassetto');

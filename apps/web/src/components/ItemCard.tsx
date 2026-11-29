@@ -3,6 +3,7 @@ import { Image as ImageIcon, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { formatQty } from '../lib/format';
+import { TagChip } from './Tags';
 import { PathText } from './ui';
 
 /** A part's card in the results: identical in Browse and Manage mode (only the link changes). */
@@ -29,6 +30,13 @@ export function ItemCard({ item }: { item: ItemSummary }) {
         </div>
         {item.category && (
           <span className="text-xs text-slate-500">{item.category.path.at(-1)}</span>
+        )}
+        {item.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {item.tags.map((tg) => (
+              <TagChip key={tg.id} tag={tg} size="sm" />
+            ))}
+          </div>
         )}
         {params.length > 0 && (
           <div className="flex flex-wrap gap-1">
