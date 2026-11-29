@@ -32,7 +32,7 @@ interface LineRow {
   cover_key: string | null;
 }
 
-/** Esemplari costruibili: per ogni riga quante volte la giacenza copre la quantità richiesta. */
+/** Buildable units: for each line, how many times the stock covers the required quantity. */
 const buildableOf = (stock: number, qty: number) => Math.max(0, Math.floor(roundQty(stock / qty)));
 
 export class ProjectsRepo {
@@ -136,7 +136,7 @@ export class ProjectsRepo {
       .run(input.name, input.description, input.status, id);
   }
 
-  /** La distinta se ne va con il progetto; i prelievi già fatti restano (senza collegamento). */
+  /** The BOM goes away with the project; takes already made stay (without the link). */
   remove(id: number) {
     this.row(id);
     this.sqlite.prepare(`DELETE FROM projects WHERE id = ?`).run(id);
@@ -184,7 +184,7 @@ export class ProjectsRepo {
     this.touch(projectId);
   }
 
-  /** Da dove prelevare per `builds` esemplari: prima l'ubicazione principale, poi le altre. */
+  /** Where to take from for `builds` units: the main location first, then the others. */
   plan(projectId: number, builds: number): ConsumePlan {
     this.row(projectId);
     const lines = this.lineRows(projectId).map((l) => {
@@ -209,7 +209,7 @@ export class ProjectsRepo {
     return { builds, lines, feasible: lines.length > 0 && lines.every((l) => l.missing === 0) };
   }
 
-  /** Preleva tutto o niente: un prelievo per riga e ubicazione, collegato al progetto. */
+  /** Takes all or nothing: one take per line and location, linked to the project. */
   consume(projectId: number, input: { builds: number; date?: string; note: string }) {
     return this.sqlite.transaction(() => {
       const plan = this.plan(projectId, input.builds);

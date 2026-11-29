@@ -34,7 +34,7 @@ export function registerErrorHandler(app: FastifyInstance) {
         message: 'An entry with the same name/code already exists',
       });
     }
-    // Con ON DELETE RESTRICT SQLite riporta il vincolo come TRIGGER, non come FOREIGNKEY.
+    // With ON DELETE RESTRICT, SQLite reports the constraint as TRIGGER, not as FOREIGNKEY.
     const fk =
       code === 'SQLITE_CONSTRAINT_FOREIGNKEY' ||
       (code === 'SQLITE_CONSTRAINT_TRIGGER' && err.message.includes('FOREIGN KEY'));

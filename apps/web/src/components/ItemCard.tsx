@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { formatQty } from '../lib/format';
 import { PathText } from './ui';
 
-/** Card di un componente nei risultati: identica in Consulta e Gestione (cambia solo il link). */
+/** A part's card in the results: identical in Browse and Manage mode (only the link changes). */
 export function ItemCard({ item }: { item: ItemSummary }) {
   const { t } = useTranslation();
   const params = Object.entries(item.parameters).slice(0, 3);
@@ -55,7 +55,7 @@ export function ItemCard({ item }: { item: ItemSummary }) {
   );
 }
 
-/** Giacenza compatta: rossa se sotto scorta, grigia se zero. */
+/** Compact stock: red if below minimum stock, grey if zero. */
 export function StockBadge({ stock, unit, low }: { stock: number; unit: string; low: boolean }) {
   const { t, i18n } = useTranslation();
   return (

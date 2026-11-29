@@ -1,6 +1,6 @@
 /**
- * Anteprima della prima pagina di un PDF, generata nel browser con pdf.js (Apache 2.0).
- * pdf.js e il suo worker si caricano solo qui, al primo uso: non pesano sul resto dell'app.
+ * Preview of the first page of a PDF, generated in the browser with pdf.js (Apache 2.0).
+ * pdf.js and its worker are loaded only here, on first use: they don't weigh on the rest of the app.
  */
 export async function pdfFirstPageImage(data: ArrayBuffer, width = 480): Promise<Blob> {
   const pdfjs = await import('pdfjs-dist');

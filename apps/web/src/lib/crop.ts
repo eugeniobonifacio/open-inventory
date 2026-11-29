@@ -7,7 +7,7 @@ export interface Rect {
   height: number;
 }
 
-/** Ritaglio in percentuale (come lo produce react-image-crop). */
+/** Crop in percent (as produced by react-image-crop). */
 export interface PercentCrop extends Rect {
   unit: '%';
 }
@@ -15,11 +15,11 @@ export interface PercentCrop extends Rect {
 export const rotate = (r: Rotation, dir: 1 | -1): Rotation =>
   ((r + dir * 90 + 360) % 360) as Rotation;
 
-/** Dimensioni dell'immagine dopo la rotazione. */
+/** Image dimensions after rotation. */
 export const rotatedSize = (w: number, h: number, r: Rotation) =>
   r === 90 || r === 270 ? { width: h, height: w } : { width: w, height: h };
 
-/** Percentuali → pixel, arrotondati e contenuti nell'immagine. Ritaglio vuoto = immagine intera. */
+/** Percentages → pixels, rounded and clamped to the image. Empty crop = whole image. */
 export function toPixels(crop: PercentCrop | undefined, width: number, height: number): Rect {
   if (!crop || crop.width <= 0 || crop.height <= 0) return { x: 0, y: 0, width, height };
   const x = Math.max(0, Math.round((crop.x / 100) * width));
@@ -41,7 +41,7 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Canvas con l'immagine ruotata di `r` gradi in senso orario. */
+/** Canvas with the image rotated `r` degrees clockwise. */
 export function rotatedCanvas(img: HTMLImageElement, r: Rotation): HTMLCanvasElement {
   const { width, height } = rotatedSize(img.naturalWidth, img.naturalHeight, r);
   const canvas = document.createElement('canvas');

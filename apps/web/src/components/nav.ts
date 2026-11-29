@@ -16,13 +16,13 @@ export interface NavItem {
   to: string;
   labelKey: string;
   icon: LucideIcon;
-  /** Voce che cambia modalità: resa con stile distinto. */
+  /** Entry that switches mode: rendered with a distinct style. */
   switchesMode?: boolean;
-  /** Altre pagine in cui la voce risulta attiva (prefissi del percorso). */
+  /** Other pages where the entry is shown as active (path prefixes). */
   match?: string[];
 }
 
-/** Stesse voci, stessi nomi e icone nelle due modalità dove il concetto è lo stesso. */
+/** Same entries, same names and icons in both modes where the concept is the same. */
 export const NAV: Record<Mode, NavItem[]> = {
   browse: [
     { to: '/', labelKey: 'nav.items', icon: Boxes, match: ['/items/'] },
@@ -50,7 +50,7 @@ export const NAV: Record<Mode, NavItem[]> = {
   ],
 };
 
-/** Anagrafiche raggruppate sotto un'unica voce in Gestione. */
+/** Lists grouped under a single entry in Manage mode. */
 export const REGISTRY: NavItem[] = [
   { to: '/manage/categories', labelKey: 'nav.categories', icon: Shapes },
   { to: '/manage/locations', labelKey: 'nav.locations', icon: MapPin },

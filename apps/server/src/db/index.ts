@@ -8,7 +8,7 @@ import * as schema from './schema.js';
 
 export type Db = ReturnType<typeof openDb>;
 
-/** Cartella delle migrazioni: accanto ai sorgenti in dev, copiata accanto al bundle in produzione. */
+/** Migrations folder: next to the sources in dev, copied next to the bundle in production. */
 function migrationsDir(): string {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [path.join(here, 'drizzle'), path.join(here, '../../drizzle')];
@@ -17,7 +17,7 @@ function migrationsDir(): string {
   return found;
 }
 
-/** Apre (o crea) il database e applica le migrazioni. `file` = ':memory:' per i test. */
+/** Opens (or creates) the database and applies the migrations. `file` = ':memory:' for tests. */
 export function openDb(file: string) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const sqlite = new Database(file);

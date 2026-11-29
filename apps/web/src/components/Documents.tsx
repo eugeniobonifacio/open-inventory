@@ -24,7 +24,7 @@ import { formatBytes } from '../lib/format';
 import { useToast } from '../lib/toast';
 import { Button, Field, inputClass } from './ui';
 
-/** Una riga documento: anteprima, titolo, tipo, file. Identica nelle due modalità. */
+/** A document row: preview, title, type, file. Identical in both modes. */
 function DocumentRow({ doc, actions }: { doc: ItemDocument; actions?: React.ReactNode }) {
   const { t, i18n } = useTranslation();
   const opensInBrowser = doc.mimeType === 'application/pdf' || doc.mimeType.startsWith('image/');
@@ -74,7 +74,7 @@ function DocumentRow({ doc, actions }: { doc: ItemDocument; actions?: React.Reac
   );
 }
 
-/** Documenti del componente, sola lettura (Consulta). */
+/** The part's documents, read-only (Browse mode). */
 export function DocumentList({ item }: { item: Item }) {
   const { t } = useTranslation();
   if (item.documents.length === 0) return null;
@@ -123,7 +123,7 @@ function TypeInput({
   );
 }
 
-/** Documenti in Gestione: carica da file o da URL, rinomina, elimina. */
+/** Documents in Manage mode: upload from file or URL, rename, delete. */
 export function DocumentManager({ item }: { item: Item }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -256,7 +256,7 @@ function AddForm({ item, onDone }: { item: Item; onDone: () => void }) {
             onChange={(e) => {
               const f = e.target.files?.[0] ?? null;
               setFile(f);
-              // Titolo proposto: il nome del file senza estensione.
+              // Suggested title: the file name without extension.
               if (f && !title) setTitle(f.name.replace(/\.[^.]+$/, ''));
             }}
           />

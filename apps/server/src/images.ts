@@ -16,8 +16,8 @@ interface ImageRow {
 }
 
 /**
- * Normalizza una foto: orientamento da EXIF, metadati rimossi (niente GPS nei file serviti),
- * tre varianti per uso diverso. Il formato è verificato dal contenuto, non dal MIME dichiarato.
+ * Normalizes a photo: orientation from EXIF, metadata stripped (no GPS in the served files),
+ * three variants for different uses. The format is checked from the content, not from the declared MIME type.
  */
 export async function processImage(input: Buffer) {
   let meta: Metadata;
@@ -89,7 +89,7 @@ export class ImagesRepo {
     return rows.map((r) => this.toImage(r));
   }
 
-  /** Salva la foto in coda. */
+  /** Saves the photo at the end. */
   async add(itemId: number, input: Buffer, originalName: string | null): Promise<ItemImage> {
     const img = await processImage(input);
     const key = randomUUID();
@@ -130,7 +130,7 @@ export class ImagesRepo {
     return this.toImage(this.row(itemId, id));
   }
 
-  /** Sostituisce il contenuto (es. dopo un ritaglio) mantenendo id e posizione. */
+  /** Replaces the content (e.g. after a crop) keeping id and position. */
   async replace(itemId: number, id: number, input: Buffer): Promise<ItemImage> {
     const old = this.row(itemId, id);
     const img = await processImage(input);
@@ -139,7 +139,7 @@ export class ImagesRepo {
     this.sqlite
       .prepare(`UPDATE attachments SET file_key = ?, size = ?, width = ?, height = ? WHERE id = ?`)
       .run(key, img.full.length, img.width, img.height, id);
-    // Nuovo file_key → nuovi URL: la cache "immutable" del browser resta corretta.
+    // New file_key → new URLs: the browser's "immutable" cache stays correct.
     await this.files.removeImage(itemId, old.file_key);
     return this.get(itemId, id);
   }
@@ -150,7 +150,7 @@ export class ImagesRepo {
     await this.files.removeImage(itemId, r.file_key);
   }
 
-  /** Nuovo ordine completo: deve contenere esattamente le foto del componente. */
+  /** Complete new order: must contain exactly the part's photos. */
   reorder(itemId: number, ids: number[]) {
     const current = this.list(itemId).map((i) => i.id);
     const same =

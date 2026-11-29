@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-/** Finestra modale: pannello dal basso su smartphone, centrata su desktop. */
+/** Modal window: bottom panel on smartphone, centered on desktop. */
 export function Sheet({
   title,
   onClose,

@@ -7,7 +7,7 @@ interface Props {
   autoFocus?: boolean;
 }
 
-/** Unica barra di ricerca dell'app: stessa resa e comportamento in ogni pagina. */
+/** The app's single search bar: same look and behavior on every page. */
 export function SearchBar({ value, onChange, autoFocus }: Props) {
   const { t } = useTranslation();
   return (

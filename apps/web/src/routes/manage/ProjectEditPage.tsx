@@ -223,7 +223,7 @@ function BomEditor({ project }: { project: Project }) {
   );
 }
 
-/** Aggiunta (senza `line`) o modifica di una riga della distinta. */
+/** Adding (without `line`) or editing a BOM line. */
 function LineForm({
   project,
   line,
@@ -313,7 +313,7 @@ function LineForm({
   );
 }
 
-/** Preleva i componenti per N esemplari: anteprima da dove si preleva, poi tutto o niente. */
+/** Takes the parts for N units: preview of where they're taken from, then all or nothing. */
 function ConsumeDialog({ project, onClose }: { project: Project; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();

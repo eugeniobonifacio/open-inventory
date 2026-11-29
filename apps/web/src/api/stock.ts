@@ -28,7 +28,7 @@ export const useMovements = (itemId: number, limit = 10) =>
     queryFn: () => api<MovementList>(`/items/${itemId}/movements?limit=${limit}`),
   });
 
-/** Il componente si passa all'invio: lo stesso dialogo registra movimenti su componenti diversi. */
+/** The part is passed on submit: the same dialog records movements on different parts. */
 export function useAddMovement() {
   const qc = useQueryClient();
   return useMutation({
@@ -56,7 +56,7 @@ export function useDeleteMovement() {
   });
 }
 
-/** Elenco generale dei movimenti, con filtri. */
+/** General list of movements, with filters. */
 export function useAllMovements(f: Omit<MovementsQuery, 'offset'>) {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(f)) if (v !== undefined) qs.set(k, String(v));

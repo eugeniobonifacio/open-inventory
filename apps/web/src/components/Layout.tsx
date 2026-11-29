@@ -14,7 +14,7 @@ export function Layout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
 
-  /** Porta all'elenco componenti della modalità corrente e mette il cursore nella ricerca. */
+  /** Goes to the part list of the current mode and puts the cursor in the search. */
   const openSearch = async () => {
     const to = manage ? '/manage' : '/';
     if (pathname !== to) await navigate({ to });
@@ -73,7 +73,7 @@ export function Layout() {
               <Settings className="size-5" aria-hidden />
             </Link>
           </div>
-          {/* Smartphone: ricerca sempre a portata di pollice. */}
+          {/* Smartphone: search always within thumb reach. */}
           <button
             type="button"
             onClick={() => void openSearch()}
@@ -96,7 +96,7 @@ export function Layout() {
         <Outlet />
       </main>
 
-      {/* Bottom nav: solo smartphone, raggiungibile col pollice */}
+      {/* Bottom nav: smartphone only, reachable with the thumb */}
       <nav
         className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label={t('nav.label')}

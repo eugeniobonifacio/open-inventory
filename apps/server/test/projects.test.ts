@@ -34,7 +34,7 @@ describe('progetti e distinta base', () => {
     ).body;
     led = await item({ name: 'LED', locationId: cassetto.id, initialQuantity: 5 });
     res = await item({ name: 'Resistenza', locationId: cassetto.id, initialQuantity: 10 });
-    // Altri LED in un'altra ubicazione.
+    // More LEDs in another location.
     await call(app, 'POST', `/api/items/${led.id}/movements`, {
       type: 'in',
       quantity: 4,
@@ -56,7 +56,7 @@ describe('progetti e distinta base', () => {
     });
     await addLine(p.id, { itemId: led.id, quantity: 3, note: 'D1, D2, D3' });
     const full = (await addLine(p.id, { itemId: res.id, quantity: 3 })).body;
-    // LED 9 → 3 esemplari; Resistenze 20 → 6: costruibili 3.
+    // LED 9 → 3 units; Resistors 20 → 6: buildable 3.
     expect(full.lines.map((l) => [l.item.name, l.quantity, l.buildable])).toEqual([
       ['LED', 3, 3],
       ['Resistenza', 3, 6],
@@ -107,7 +107,7 @@ describe('progetti e distinta base', () => {
       note: 'Semaforo',
     });
     expect(fail.status).toBe(409);
-    expect((await call<Item>(app, 'GET', `/api/items/${led.id}`)).body.stock).toBe(9); // niente prelevato
+    expect((await call<Item>(app, 'GET', `/api/items/${led.id}`)).body.stock).toBe(9); // nothing taken
 
     const ok = await call<{ movements: number; project: Project }>(
       app,
@@ -120,7 +120,7 @@ describe('progetti e distinta base', () => {
       },
     );
     expect(ok.status).toBe(200);
-    expect(ok.body.movements).toBe(3); // LED da due ubicazioni + resistenze
+    expect(ok.body.movements).toBe(3); // LEDs from two locations + resistors
     expect(ok.body.project.buildable).toBe(1);
     expect((await call<Item>(app, 'GET', `/api/items/${led.id}`)).body.stock).toBe(3);
 

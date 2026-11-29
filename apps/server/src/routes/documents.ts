@@ -10,7 +10,7 @@ const docParam = itemParam.extend({ docId: z.coerce.number().int().positive() })
 const fieldValue = (v: unknown) =>
   v && typeof v === 'object' && 'value' in v && typeof v.value === 'string' ? v.value : null;
 
-/** Nome per Content-Disposition: ASCII di ripiego + forma UTF-8 (RFC 6266). */
+/** Name for Content-Disposition: ASCII fallback + UTF-8 form (RFC 6266). */
 const disposition = (kind: 'inline' | 'attachment', name: string | null) => {
   if (!name) return kind;
   const ascii = name.replace(/[^\x20-\x7e]|["\\]/g, '_');
@@ -23,7 +23,7 @@ export async function documentRoutes(app: FastifyInstance) {
 
   app.get('/documents/types', async () => repo().types());
 
-  // multipart: campo file + campi facoltativi title, docType
+  // multipart: file field + optional title, docType fields
   app.post('/:id/documents', async (req, reply) => {
     const { id } = itemParam.parse(req.params);
     app.items.assertExists(id);
@@ -69,8 +69,8 @@ export async function documentRoutes(app: FastifyInstance) {
   });
 
   /**
-   * Il file. PDF e immagini (riconosciuti dal contenuto) si aprono nel browser; tutto il resto si
-   * scarica come binario, così un HTML/SVG caricato come "documento" non viene mai eseguito.
+   * The file. PDFs and images (detected from the content) open in the browser; everything else
+   * downloads as a binary, so an HTML/SVG uploaded as a "document" is never executed.
    */
   app.get('/:id/documents/:docId/file', async (req, reply) => {
     const { id, docId } = docParam.parse(req.params);

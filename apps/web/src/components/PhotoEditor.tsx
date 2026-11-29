@@ -11,7 +11,7 @@ import { Check, Loader2, RotateCcw, RotateCw, X } from 'lucide-react';
 import clsx from 'clsx';
 import { cropCanvas, loadImage, rotate, rotatedCanvas, toPixels, type Rotation } from '../lib/crop';
 
-/** 'original' = proporzioni della foto (dopo l'eventuale rotazione). */
+/** 'original' = the photo's aspect ratio (after any rotation). */
 type Aspect = 'free' | 'original' | number;
 const ASPECTS: { key: string; value: Aspect }[] = [
   { key: 'free', value: 'free' },
@@ -24,14 +24,14 @@ const ASPECTS: { key: string; value: Aspect }[] = [
 const FULL: RicPercentCrop = { unit: '%', x: 0, y: 0, width: 100, height: 100 };
 
 interface Props {
-  /** URL dell'immagine da modificare (stessa origine o blob:). */
+  /** URL of the image to edit (same origin or blob:). */
   src: string;
   onCancel: () => void;
-  /** Riceve il JPEG risultante; l'editor resta aperto finché la promessa non si risolve. */
+  /** Receives the resulting JPEG; the editor stays open until the promise resolves. */
   onSave: (blob: Blob) => Promise<void>;
 }
 
-/** Ritaglio libero o a proporzioni fisse + rotazione a 90°, a tutto schermo e usabile col dito. */
+/** Free or fixed-ratio crop + 90° rotation, full-screen and usable with a finger. */
 export function PhotoEditor({ src, onCancel, onSave }: Props) {
   const { t } = useTranslation();
   const [source, setSource] = useState<HTMLImageElement | null>(null);
@@ -53,7 +53,7 @@ export function PhotoEditor({ src, onCancel, onSave }: Props) {
     };
   }, [src]);
 
-  // Anteprima ruotata: è su questa che si disegna il ritaglio.
+  // Rotated preview: the crop is drawn on this one.
   useEffect(() => {
     if (!source) return;
     let alive = true;
@@ -97,7 +97,7 @@ export function PhotoEditor({ src, onCancel, onSave }: Props) {
   const applyAspect = (a: Aspect) => {
     setAspect(a);
     const ratio = ratioOf(a);
-    // Libero e Originale partono dall'immagine intera (che ha già le proporzioni originali).
+    // Free and Original start from the whole image (which already has the original aspect ratio).
     if (a === 'free' || a === 'original' || !ratio || !preview) return setCrop(FULL);
     const { width, height } = preview.canvas;
     setCrop(
@@ -108,7 +108,7 @@ export function PhotoEditor({ src, onCancel, onSave }: Props) {
   const turn = (dir: 1 | -1) => {
     setRotation((r) => rotate(r, dir));
     setCrop(FULL);
-    // "Originale" segue la rotazione; le proporzioni fisse si azzerano.
+    // "Original" follows the rotation; fixed ratios are reset.
     if (aspect !== 'original') setAspect('free');
   };
 

@@ -9,7 +9,7 @@ const optionalText = z
   .transform((v) => (v ? v : null));
 const id = z.number().int().positive();
 
-/** Separatore per creare un percorso al volo: "Armadio / Cassetto 3". */
+/** Separator for creating a path on the fly: "Armadio / Cassetto 3". */
 export const PATH_SEPARATOR = '/';
 
 export const treeNodeInput = z.object({
@@ -19,7 +19,7 @@ export const treeNodeInput = z.object({
 });
 export type TreeNodeInput = z.input<typeof treeNodeInput>;
 
-/** Crea (se mancano) tutti i livelli del percorso e restituisce la foglia. */
+/** Creates all levels of the path (if missing) and returns the leaf. */
 export const ensurePathInput = z.object({
   path: z.array(z.string().trim().min(1).max(200)).min(1).max(10),
 });
@@ -42,24 +42,24 @@ export const itemInput = z.object({
 });
 export type ItemInput = z.input<typeof itemInput>;
 
-/** Data di calendario YYYY-MM-DD (data effettiva del movimento, es. data d'acquisto). */
+/** Calendar date YYYY-MM-DD (actual date of the movement, e.g. purchase date). */
 export const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD')
   .refine((v) => !Number.isNaN(Date.parse(v)), 'Invalid date');
 
-/** Oggi in formato YYYY-MM-DD, nel fuso locale. */
+/** Today in YYYY-MM-DD format, in the local time zone. */
 export const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-/** Motivo di un movimento: obbligatorio, ogni variazione di giacenza deve essere giustificata. */
+/** Movement reason: required, every stock change must be justified. */
 const reason = z.string().trim().min(1).max(500);
 
 /**
- * Creazione: si può indicare la quantità già presente, che diventa un carico sull'ubicazione
- * principale con il suo motivo (es. "Giacenza iniziale").
+ * Creation: the quantity already on hand can be given; it becomes a stock-in on the main
+ * location with its reason (e.g. "Initial stock").
  */
 export const itemCreateInput = itemInput
   .extend({
@@ -73,9 +73,9 @@ export const itemCreateInput = itemInput
 export type ItemCreateInput = z.input<typeof itemCreateInput>;
 
 /**
- * Nuovo movimento. `quantity` è sempre positiva:
- * in/out = quantità caricata/scaricata · adjust = quantità contata (la nuova giacenza in quell'ubicazione).
- * `locationId` omesso → ubicazione principale del componente. `note` è il motivo, obbligatorio.
+ * New movement. `quantity` is always positive:
+ * in/out = quantity stocked in/out · adjust = counted quantity (the new stock at that location).
+ * `locationId` omitted → the part's main location. `note` is the reason, required.
  */
 export const movementInput = z
   .object({
@@ -83,11 +83,11 @@ export const movementInput = z
     quantity: z.number().nonnegative().max(1e9),
     locationId: id.nullish(),
     note: reason,
-    /** Data effettiva; omessa = oggi. */
+    /** Actual date; omitted = today. */
     date: isoDate.optional(),
-    /** Progetto per cui si preleva (facoltativo). */
+    /** Project the take is for (optional). */
     projectId: id.nullish().transform((v) => v ?? null),
-    /** Solo carichi: fornitore e prezzo per unità (il fornitore viene collegato al componente). */
+    /** Stock-ins only: supplier and price per unit (the supplier gets linked to the part). */
     supplierId: id.nullish().transform((v) => v ?? null),
     unitPrice: z
       .number()
@@ -103,9 +103,9 @@ export const movementInput = z
 export type MovementInput = z.input<typeof movementInput>;
 
 /**
- * Modifica di un movimento esistente (solo in Gestione). Il tipo non cambia.
- * Carico/prelievo: quantità, ubicazione, motivo (+ fornitore e prezzo per i carichi).
- * Inventario: solo il motivo (la variazione dipendeva dalla giacenza di quel momento).
+ * Edit of an existing movement (Manage mode only). The type doesn't change.
+ * Stock-in/take: quantity, location, reason (+ supplier and price for stock-ins).
+ * Count: only the reason (the change depended on the stock at that moment).
  */
 export const movementUpdateInput = z.object({
   quantity: z.number().positive().max(1e9).optional(),
@@ -136,10 +136,10 @@ export const searchQuery = z.object({
 export type SearchQuery = z.input<typeof searchQuery>;
 
 export const IMAGE_LIMITS = {
-  /** Dimensione massima per file accettata dal server (il client comprime prima). */
+  /** Maximum file size accepted by the server (the client compresses first). */
   maxBytes: 25 * 1024 * 1024,
   maxFilesPerUpload: 10,
-  /** Lato lungo a cui il client ridimensiona prima dell'upload. */
+  /** Long side the client resizes to before upload. */
   clientMaxSide: 2560,
 } as const;
 
@@ -164,7 +164,7 @@ export const supplierInput = z.object({
 });
 export type SupplierInput = z.input<typeof supplierInput>;
 
-/** Collegamento componente ↔ fornitore. */
+/** Part ↔ supplier link. */
 export const itemSupplierInput = z.object({
   supplierId: id,
   supplierSku: z
@@ -177,7 +177,7 @@ export const itemSupplierInput = z.object({
 });
 export type ItemSupplierInput = z.input<typeof itemSupplierInput>;
 
-/** Elenco generale dei movimenti, filtrabile. */
+/** General list of movements, filterable. */
 export const movementsQuery = z.object({
   itemId: z.coerce.number().int().positive().optional(),
   type: z.enum(['in', 'out', 'adjust']).optional(),
@@ -191,7 +191,7 @@ export type MovementsQuery = z.input<typeof movementsQuery>;
 
 export const DOCUMENT_LIMITS = {
   maxBytes: 50 * 1024 * 1024,
-  /** Timeout per lo scaricamento da URL. */
+  /** Timeout for downloading from a URL. */
   fetchTimeoutMs: 30_000,
 } as const;
 
@@ -234,7 +234,7 @@ export type ProjectInput = z.input<typeof projectInput>;
 
 export const bomLineInput = z.object({
   itemId: id,
-  /** Pezzi per un esemplare del progetto. */
+  /** Pieces per unit of the project. */
   quantity: z.number().positive().max(1e6),
   note: z
     .string()
@@ -248,7 +248,7 @@ export type BomLineInput = z.input<typeof bomLineInput>;
 export const bomLineUpdateInput = bomLineInput.omit({ itemId: true });
 export type BomLineUpdateInput = z.input<typeof bomLineUpdateInput>;
 
-/** Preleva i componenti della distinta per `builds` esemplari. */
+/** Takes the BOM parts for `builds` units. */
 export const consumeInput = z.object({
   builds: z.number().int().positive().max(10000),
   date: isoDate.optional(),

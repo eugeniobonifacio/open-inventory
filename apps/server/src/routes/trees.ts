@@ -4,7 +4,7 @@ import { ensurePathInput, treeNodeInput, type TreeKind } from '@open-inventory/s
 
 const idParam = z.object({ id: z.coerce.number().int().positive() });
 
-/** Rotte identiche per /categories e /locations. */
+/** Identical routes for /categories and /locations. */
 export async function treeRoutes(app: FastifyInstance, { kind }: { kind: TreeKind }) {
   const repo = () => (kind === 'categories' ? app.items.categories : app.items.locations);
 
@@ -27,7 +27,7 @@ export async function treeRoutes(app: FastifyInstance, { kind }: { kind: TreeKin
     const input = treeNodeInput.parse(req.body);
     const affected = repo().itemIdsInSubtree(id);
     repo().update(id, input);
-    app.items.index.reindex(affected); // i percorsi fanno parte del testo cercabile
+    app.items.index.reindex(affected); // paths are part of the searchable text
     return repo().get(id);
   });
 

@@ -37,7 +37,7 @@ export function EditItemPage() {
   return (
     <>
       <ItemForm key={id} item={item.data} />
-      {/* Fuori dal form: i movimenti si registrano a parte, ognuno con il suo motivo. */}
+      {/* Outside the form: movements are recorded separately, each with its own reason. */}
       <section className="mt-8 space-y-3 border-t border-slate-200 pt-6">
         <h2 className="text-lg font-semibold">{t('stock.title')}</h2>
         <StockManager item={item.data} />
@@ -61,7 +61,7 @@ interface FormState {
   locationId: number | null;
   unit: string;
   minStock: string;
-  /** Solo in creazione: quantità già presente (diventa un carico). */
+  /** Creation only: quantity already on hand (becomes a stock-in). */
   initialQuantity: string;
   parameters: { key: string; value: string }[];
   description: string;
@@ -111,7 +111,7 @@ function ItemForm({ item }: { item?: Item }) {
   const [f, setF] = useState<FormState>(() => fromItem(item, t('units.default')));
   const [nameError, setNameError] = useState<string>();
   const qc = useQueryClient();
-  // Nuovo componente: le foto restano in memoria finché non c'è un id a cui collegarle.
+  // New part: the photos stay in memory until there is an id to attach them to.
   const [drafts, setDrafts] = useState<DraftPhoto[]>([]);
   const [uploading, setUploading] = useState(false);
   const draftsRef = useRef(drafts);
@@ -136,7 +136,7 @@ function ItemForm({ item }: { item?: Item }) {
       if (!item && drafts.length > 0) await uploadDrafts(saved.id);
       toast(t('form.saved'));
       if (again) {
-        // Stessa categoria/ubicazione/unità: utile per inserire componenti in serie.
+        // Same category/location/unit: handy for entering parts in a series.
         setF(
           fromItem(undefined, t('units.default'), {
             categoryId: f.categoryId,
@@ -213,7 +213,7 @@ function ItemForm({ item }: { item?: Item }) {
               set('name', e.target.value);
               setNameError(undefined);
             }}
-            // Su touch niente tastiera automatica: spesso si parte dalla foto.
+            // On touch devices no automatic keyboard: you often start from the photo.
             autoFocus={!item && window.matchMedia('(pointer: fine)').matches}
             autoComplete="off"
           />
@@ -370,7 +370,7 @@ function ItemForm({ item }: { item?: Item }) {
         />
       </Field>
 
-      {/* Azioni: barra fissa sopra la bottom nav su smartphone */}
+      {/* Actions: fixed bar above the bottom nav on smartphone */}
       <div className="sticky bottom-16 z-10 -mx-4 flex flex-wrap items-center gap-2 border-t border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur md:bottom-0">
         <Button type="submit" variant="primary" loading={save.isPending || uploading}>
           {t('form.save')}

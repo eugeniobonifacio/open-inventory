@@ -26,7 +26,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (text, tone = 'success', action) => {
       const id = nextId++;
       setToasts((t) => [...t, { id, text, tone, action }]);
-      // Con un'azione (es. Annulla) resta più a lungo, per dare il tempo di toccarla.
+      // With an action (e.g. Undo) it stays longer, to give time to tap it.
       setTimeout(() => dismiss(id), action ? 6000 : 3500);
     },
     [dismiss],

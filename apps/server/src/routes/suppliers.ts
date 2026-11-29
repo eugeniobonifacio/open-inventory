@@ -20,7 +20,7 @@ export async function supplierRoutes(app: FastifyInstance) {
   app.put('/:id', async (req) => {
     const { id } = idParam.parse(req.params);
     repo().update(id, supplierInput.parse(req.body));
-    app.items.index.reindex(repo().itemIdsOf(id)); // il nome del fornitore è cercabile
+    app.items.index.reindex(repo().itemIdsOf(id)); // the supplier name is searchable
     return repo().get(id);
   });
 
@@ -30,7 +30,7 @@ export async function supplierRoutes(app: FastifyInstance) {
   });
 }
 
-/** /api/items/:id/suppliers — il componente presso i suoi fornitori. */
+/** /api/items/:id/suppliers — the part at its suppliers. */
 export async function itemSupplierRoutes(app: FastifyInstance) {
   const repo = () => app.items.suppliers;
 

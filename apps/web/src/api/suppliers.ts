@@ -21,7 +21,7 @@ export const useConfig = () =>
 export const useSuppliers = () =>
   useQuery({ queryKey: supplierKeys.all, queryFn: () => api<Supplier[]>('/suppliers') });
 
-/** Fornitori e componenti si influenzano (nomi nei collegamenti, conteggi): si invalidano insieme. */
+/** Suppliers and parts affect each other (names in links, counts): they are invalidated together. */
 function useInvalidate() {
   const qc = useQueryClient();
   return () =>

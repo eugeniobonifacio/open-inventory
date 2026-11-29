@@ -13,7 +13,7 @@ const VARIANT_FILE: Record<ImageVariant, (key: string) => string> = {
 
 const VARIANTS = Object.keys(VARIANT_FILE) as ImageVariant[];
 
-/** Layout su disco: <root>/items/<itemId>/<fileKey>[-size].ext */
+/** On-disk layout: <root>/items/<itemId>/<fileKey>[-size].ext */
 export class FileStore {
   constructor(readonly root: string) {}
 
@@ -44,8 +44,8 @@ export class FileStore {
     await fs.rm(this.itemDir(itemId), { recursive: true, force: true });
   }
 
-  // --- Documenti: <root>/items/<itemId>/docs/<fileKey> (senza estensione: serviti solo dalla rotta
-  // dedicata con intestazioni sicure) + miniatura <fileKey>-thumb.webp servita come immagine. ---
+  // --- Documents: <root>/items/<itemId>/docs/<fileKey> (no extension: served only by the dedicated
+  // route with safe headers) + thumbnail <fileKey>-thumb.webp served as an image. ---
 
   private docDir(itemId: number) {
     return path.join(this.itemDir(itemId), 'docs');

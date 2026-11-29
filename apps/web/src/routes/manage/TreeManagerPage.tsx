@@ -10,7 +10,7 @@ import { parsePath } from '../../lib/text';
 import { useToast } from '../../lib/toast';
 import { depth } from '../../lib/tree';
 
-/** Gestione di categorie o ubicazioni: aggiunta per percorso, rinomina/sposta, elimina. */
+/** Manage categories or locations: add by path, rename/move, delete. */
 export function TreeManagerPage({ kind }: { kind: TreeKind }) {
   const { t } = useTranslation();
   const toast = useToast();

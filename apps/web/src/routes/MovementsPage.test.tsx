@@ -112,7 +112,7 @@ describe('Movimenti in Gestione', () => {
       await waitFor(() => expect(quantity).toBeEnabled());
       await userEvent.type(quantity, qty);
       await userEvent.click(ui.getByRole('button', { name: /Registra e continua|Save & next/ }));
-      // Dopo il salvataggio si torna alla scelta del componente, con quantità vuota.
+      // After saving, it goes back to picking the part, with an empty quantity.
       await ui.findByRole('combobox', { name: /Componente|Part/ });
       expect(ui.getByRole('textbox', { name: /Quantità|Quantity/ })).toHaveValue('');
     }

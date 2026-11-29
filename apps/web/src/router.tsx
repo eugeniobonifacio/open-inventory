@@ -17,7 +17,7 @@ import { MovementsPage, validateMovementSearch } from './routes/MovementsPage';
 
 const rootRoute = createRootRoute({ component: Layout });
 
-// --- Consulta ---
+// --- Browse mode ---
 const searchRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
@@ -50,7 +50,7 @@ const projectRoute = createRoute({
   component: ProjectPage,
 });
 
-// --- Gestione (/manage/*) ---
+// --- Manage mode (/manage/*) ---
 const manageRoute = createRoute({ getParentRoute: () => rootRoute, path: '/manage' });
 const manageIndexRoute = createRoute({
   getParentRoute: () => manageRoute,

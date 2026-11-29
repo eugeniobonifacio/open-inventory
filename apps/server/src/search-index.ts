@@ -22,7 +22,7 @@ const SELECT_DOCS = `
 
 const INSERT = `INSERT INTO items_fts (rowid, name, sku, description, notes, params, category, location, suppliers)`;
 
-/** Mantiene items_fts allineato. Chiamato dopo ogni scrittura che cambia il testo indicizzato. */
+/** Keeps items_fts in sync. Called after every write that changes the indexed text. */
 export class SearchIndex {
   constructor(private readonly sqlite: Database.Database) {}
 
@@ -52,7 +52,7 @@ export class SearchIndex {
     })();
   }
 
-  /** Ricostruisce se l'indice non corrisponde ai dati (es. dopo un ripristino manuale). */
+  /** Rebuilds if the index doesn't match the data (e.g. after a manual restore). */
   rebuildIfStale() {
     const { a, b } = this.sqlite
       .prepare(`SELECT (SELECT count(*) FROM items) AS a, (SELECT count(*) FROM items_fts) AS b`)
@@ -61,7 +61,7 @@ export class SearchIndex {
   }
 }
 
-/** Trasforma il testo digitato in termini FTS5 sicuri, con ricerca per prefisso. */
+/** Turns the typed text into safe FTS5 terms, with prefix search. */
 export function tokenize(q: string): string[] {
   return q
     .split(/\s+/)

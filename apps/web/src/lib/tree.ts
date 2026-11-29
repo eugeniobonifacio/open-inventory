@@ -1,6 +1,6 @@
 import type { TreeNode } from '@open-inventory/shared';
 
-/** Conteggio componenti nel sottoalbero di ogni nodo. */
+/** Part count in the subtree of each node. */
 export function subtreeCounts(nodes: TreeNode[]): Map<number, number> {
   const counts = new Map(nodes.map((n) => [n.id, n.itemCount]));
   const byId = new Map(nodes.map((n) => [n.id, n]));

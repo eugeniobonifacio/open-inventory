@@ -15,7 +15,7 @@ export async function imageRoutes(app: FastifyInstance) {
     return app.items.images.list(id);
   });
 
-  // multipart/form-data, uno o più campi file. ?cover=true mette le nuove foto in testa.
+  // multipart/form-data, one or more file fields. ?cover=true puts the new photos first.
   app.post('/:id/images', async (req, reply) => {
     const { id } = itemParam.parse(req.params);
     const asCover = uploadQuery.parse(req.query).cover === 'true';
@@ -31,7 +31,7 @@ export async function imageRoutes(app: FastifyInstance) {
     }
     if (added.length === 0) throw new HttpError(400, 'no_files', 'No files uploaded');
     if (asCover) {
-      // Le nuove foto vanno in testa, nell'ordine in cui sono state caricate.
+      // The new photos go first, in the order they were uploaded.
       const addedIds = added.map((a) => a.id);
       const rest = app.items.images.list(id).filter((i) => !addedIds.includes(i.id));
       app.items.images.reorder(id, [...addedIds, ...rest.map((i) => i.id)]);
@@ -45,7 +45,7 @@ export async function imageRoutes(app: FastifyInstance) {
     return app.items.images.reorder(id, reorderInput.parse(req.body).ids);
   });
 
-  // Sostituisce una foto (multipart, un file): usato dall'editor di ritaglio/rotazione.
+  // Replaces a photo (multipart, one file): used by the crop/rotate editor.
   app.put('/:id/images/:imageId', async (req) => {
     const { id, imageId } = imageParam.parse(req.params);
     if (!req.isMultipart())

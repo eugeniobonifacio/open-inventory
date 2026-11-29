@@ -11,7 +11,7 @@ interface LinkRow {
   url: string | null;
 }
 
-/** Ultimo carico con prezzo (per componente, opzionalmente per fornitore). */
+/** Last stock-in with a price (per part, optionally per supplier). */
 const LAST_PRICE_SQL = `
   SELECT m.unit_price AS unitPrice, m.date AS date, m.supplier_id AS supplierId, s.name AS supplierName
     FROM movements m LEFT JOIN suppliers s ON s.id = m.supplier_id
@@ -52,7 +52,7 @@ export class SuppliersRepo {
       .run(input.name, input.website, input.notes, id);
   }
 
-  /** Un fornitore collegato a componenti non si elimina (FK RESTRICT → 409 in_use). */
+  /** A supplier linked to parts can't be deleted (FK RESTRICT → 409 in_use). */
   remove(id: number) {
     this.get(id);
     this.sqlite.prepare(`DELETE FROM suppliers WHERE id = ?`).run(id);
@@ -68,7 +68,7 @@ export class SuppliersRepo {
     ).map((r) => r.item_id);
   }
 
-  // --- Collegamenti componente ↔ fornitore ---
+  // --- Part ↔ supplier links ---
 
   private lastPriceFor(itemId: number, supplierId: number): PricePoint | null {
     const r = this.sqlite
@@ -144,7 +144,7 @@ export class SuppliersRepo {
     this.sqlite.prepare(`DELETE FROM item_suppliers WHERE id = ?`).run(linkId);
   }
 
-  /** Dopo un carico da un fornitore non ancora collegato, il collegamento si crea da solo. */
+  /** After a stock-in from a supplier not yet linked, the link is created automatically. */
   ensureLink(itemId: number, supplierId: number) {
     this.sqlite
       .prepare(`INSERT OR IGNORE INTO item_suppliers (item_id, supplier_id) VALUES (?, ?)`)

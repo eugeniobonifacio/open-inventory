@@ -7,7 +7,7 @@ import { Button, EmptyState, inputClass, PageHeader, Spinner } from '../../compo
 import { errorMessage } from '../../lib/errors';
 import { useToast } from '../../lib/toast';
 
-/** Anagrafica fornitori (Gestione). */
+/** Supplier list (Manage mode). */
 export function SuppliersPage() {
   const { t } = useTranslation();
   const toast = useToast();

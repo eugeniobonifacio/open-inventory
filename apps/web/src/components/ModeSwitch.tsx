@@ -4,7 +4,7 @@ import { Eye, Wrench } from 'lucide-react';
 import clsx from 'clsx';
 import { useMode } from './mode';
 
-/** Interruttore esplicito tra Consulta e Gestione (header, desktop). */
+/** Explicit switch between Browse mode and Manage mode (header, desktop). */
 export function ModeSwitch() {
   const { t } = useTranslation();
   const mode = useMode();

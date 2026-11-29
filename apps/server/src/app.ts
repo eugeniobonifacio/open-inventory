@@ -23,7 +23,7 @@ const version = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
 
 export interface AppOptions {
   config: Config;
-  /** Percorso del DB; default `<dataDir>/inventory.db`. */
+  /** DB path; defaults to `<dataDir>/inventory.db`. */
   dbFile?: string;
   logger?: boolean;
 }
@@ -46,10 +46,10 @@ export async function buildApp({ config, dbFile, logger = false }: AppOptions) {
       fileSize: Math.max(IMAGE_LIMITS.maxBytes, DOCUMENT_LIMITS.maxBytes),
       files: IMAGE_LIMITS.maxFilesPerUpload,
     },
-    throwFileSizeLimit: false, // gestito nella rotta con un errore 413 leggibile
+    throwFileSizeLimit: false, // handled in the route with a readable 413 error
   });
 
-  // File caricati: i nomi contengono un uuid e non cambiano mai → cache "immutable".
+  // Uploaded files: names contain a uuid and never change → "immutable" cache.
   await app.register(fastifyStatic, {
     root: files.root,
     prefix: `${FILES_URL_PREFIX}/`,
@@ -81,12 +81,12 @@ export async function buildApp({ config, dbFile, logger = false }: AppOptions) {
     { prefix: '/api' },
   );
 
-  // Web app buildata (produzione): file statici + fallback SPA su index.html.
+  // Built web app (production): static files + SPA fallback to index.html.
   if (config.webDir && fs.existsSync(config.webDir)) {
     await app.register(fastifyStatic, {
       root: config.webDir,
       wildcard: false,
-      // /assets/* hanno l'hash nel nome: immutabili. index.html, sw.js e manifest si riverificano sempre.
+      // /assets/* have the hash in their name: immutable. index.html, sw.js and the manifest are always revalidated.
       setHeaders: (res, filePath) => {
         res.header(
           'cache-control',

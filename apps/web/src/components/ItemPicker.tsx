@@ -8,7 +8,7 @@ import { useDebounced } from '../lib/useDebounced';
 import { formatQty } from '../lib/format';
 import { inputClass } from './ui';
 
-/** Scelta di un componente con la stessa ricerca del catalogo (nome, codici, parametri…). */
+/** Part picker with the same search as the catalog (name, codes, parameters…). */
 export function ItemPicker({
   value,
   onChange,
@@ -21,8 +21,8 @@ export function ItemPicker({
   const q = useDebounced(text.trim(), 200);
   const results = useSearch({ q: q || undefined }, 8);
   const [active, setActive] = useState(0);
-  // Solo risultati della ricerca appena digitata: mai quelli della precedente (si sceglierebbe
-  // il componente sbagliato durante il debounce o mentre arriva la risposta).
+  // Only results of the search just typed: never those of the previous one (the wrong part
+  // would be picked during the debounce or while the response is arriving).
   const fresh = q !== '' && q === text.trim() && !results.isPlaceholderData;
   const items = fresh ? (results.data?.items ?? []) : [];
 

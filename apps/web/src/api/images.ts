@@ -5,7 +5,7 @@ import { api, json } from './client';
 import { keys } from './hooks';
 import { compressImage } from '../lib/image';
 
-// Niente crypto.randomUUID: non esiste in HTTP non-localhost (smartphone in LAN).
+// No crypto.randomUUID: it doesn't exist over non-localhost HTTP (smartphone on the LAN).
 let nextPendingId = 1;
 
 export interface PendingUpload {
@@ -13,7 +13,7 @@ export interface PendingUpload {
   previewUrl: string;
 }
 
-/** Comprime e carica una foto. `cover` la mette in testa. */
+/** Compresses and uploads a photo. `cover` puts it first. */
 export async function uploadImage(itemId: number, file: File, cover = false) {
   const blob = await compressImage(file);
   const form = new FormData();
@@ -24,7 +24,7 @@ export async function uploadImage(itemId: number, file: File, cover = false) {
   });
 }
 
-/** Comprime e carica le foto una alla volta, con anteprima immediata di quelle in corso. */
+/** Compresses and uploads the photos one at a time, with an immediate preview of those in progress. */
 export function useImageUpload(itemId: number) {
   const qc = useQueryClient();
   const [pending, setPending] = useState<PendingUpload[]>([]);
@@ -38,7 +38,7 @@ export function useImageUpload(itemId: number) {
       }));
       setPending((p) => [...p, ...batch]);
       const errors: unknown[] = [];
-      // Con cover=true si caricano al contrario, così la prima scelta finisce davvero in testa.
+      // With cover=true they are uploaded in reverse, so the first one chosen really ends up first.
       const ordered = opts.cover ? [...batch].reverse() : batch;
       for (const b of ordered) {
         try {
@@ -77,7 +77,7 @@ export function useDeleteImage(itemId: number) {
   });
 }
 
-/** Sostituisce una foto con la versione modificata (ritaglio/rotazione). */
+/** Replaces a photo with the edited version (crop/rotation). */
 export function useReplaceImage(itemId: number) {
   const qc = useQueryClient();
   return useMutation({

@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { ApiError } from '../api/client';
 
-/** Messaggio leggibile per gli errori API noti. */
+/** Readable message for known API errors. */
 export function errorMessage(t: TFunction, err: unknown): string {
   if (err instanceof ApiError) {
     const key = `errors.${err.code}`;

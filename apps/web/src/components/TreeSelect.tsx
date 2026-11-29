@@ -11,9 +11,9 @@ interface Props {
   kind: TreeKind;
   value: number | null;
   onChange: (id: number | null) => void;
-  /** In Gestione: permette di creare il percorso digitato ("Armadio / Cassetto 3"). */
+  /** In Manage mode: allows creating the typed path ("Armadio / Cassetto 3"). */
   allowCreate?: boolean;
-  /** Resa come chip di filtro (ricerca) invece che come campo di form. */
+  /** Rendered as a filter chip (search) instead of a form field. */
   variant?: 'field' | 'chip';
   placeholder: string;
 }
@@ -21,7 +21,7 @@ interface Props {
 type Option =
   { type: 'node'; node: TreeNode } | { type: 'create'; path: string[] } | { type: 'none' };
 
-/** Combobox per categorie/ubicazioni: cerca nei percorsi, crea al volo. */
+/** Combobox for categories/locations: searches the paths, creates on the fly. */
 export function TreeSelect({
   kind,
   value,

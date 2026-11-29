@@ -6,8 +6,8 @@ import type Database from 'better-sqlite3';
 import type { ItemsRepo } from './items-repo.js';
 
 /**
- * Backup completo: copia coerente del database (API di backup di SQLite, funziona con l'app in uso)
- * + tutti i file caricati. Si ripristina estraendo lo ZIP nella cartella dati a server fermo.
+ * Full backup: consistent copy of the database (SQLite backup API, works while the app is in use)
+ * + all uploaded files. Restore by extracting the ZIP into the data folder with the server stopped.
  */
 export async function createBackup(sqlite: Database.Database, filesRoot: string) {
   const tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'oi-backup-'));
@@ -35,7 +35,7 @@ export async function createBackup(sqlite: Database.Database, filesRoot: string)
   return zip;
 }
 
-/** Campo CSV secondo RFC 4180; neutralizza le formule per Excel/LibreOffice (CSV injection). */
+/** CSV field per RFC 4180; neutralizes formulas for Excel/LibreOffice (CSV injection). */
 export function csvField(v: unknown): string {
   if (v === null || v === undefined) return '';
   let s = String(v);
@@ -45,7 +45,7 @@ export function csvField(v: unknown): string {
 
 const PAGE = 200;
 
-/** Tutti i componenti con giacenza, fornitori e ultimo prezzo. BOM UTF-8 per Excel. */
+/** All parts with stock, suppliers and last price. UTF-8 BOM for Excel. */
 export function itemsCsv(items: ItemsRepo): string {
   const header = [
     'id',

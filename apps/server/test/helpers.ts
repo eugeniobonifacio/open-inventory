@@ -6,7 +6,7 @@ import { loadConfig } from '../src/config.js';
 
 export type App = Awaited<ReturnType<typeof buildApp>>;
 
-/** App con DB in memoria e cartella dati temporanea (rimossa alla chiusura). */
+/** App with an in-memory DB and a temporary data folder (removed on close). */
 export async function makeApp() {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oi-test-'));
   const app = await buildApp({ config: loadConfig({ DATA_DIR: dataDir }), dbFile: ':memory:' });
@@ -19,7 +19,7 @@ export async function call<T = unknown>(app: App, method: string, url: string, b
   return { status: res.statusCode, body: (res.body ? res.json() : undefined) as T };
 }
 
-/** Corpo multipart/form-data con uno o più file. */
+/** multipart/form-data body with one or more files. */
 export function multipart(
   files: { name?: string; filename: string; type: string; data: Buffer }[],
 ) {

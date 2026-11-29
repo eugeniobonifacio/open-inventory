@@ -11,7 +11,7 @@ import type {
 import { api, json } from './client';
 import { keys } from './hooks';
 
-/** Sotto 'items': giacenze e prezzi dei componenti cambiano disponibilità e costi dei progetti. */
+/** Under 'items': part stock and prices change project availability and costs. */
 export const projectKeys = {
   all: ['items', 'projects'] as const,
   one: (id: number) => ['items', 'projects', id] as const,
