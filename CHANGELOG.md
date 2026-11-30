@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
+Purchase totals on stock-ins.
+
 ### Added
 
 - **Purchase total on stock-ins**: next to the unit price, a _Total_ field. Type the amount paid
@@ -87,7 +91,8 @@ First public version: a complete rewrite of Open Inventory.
   for checks and image publishing.
 - Italian and English user interface.
 
-[Unreleased]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.3.0...develop
+[Unreleased]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.4.0...develop
+[0.4.0]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/eugeniobonifacio/open-inventory/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eugeniobonifacio/open-inventory/releases/tag/v0.1.0
