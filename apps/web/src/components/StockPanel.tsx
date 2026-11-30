@@ -23,6 +23,7 @@ import { errorMessage } from '../lib/errors';
 import { formatDay, formatQty, parseQty } from '../lib/format';
 import { useToast } from '../lib/toast';
 import { useCurrency, useFormatPrice } from '../lib/usePrice';
+import { derivePrices, plainNumber, type PriceSource } from '../lib/price';
 import { useItem } from '../api/hooks';
 import { ItemPicker } from './ItemPicker';
 import { Sheet } from './Sheet';
@@ -161,9 +162,12 @@ export function MovementDialog({
   const [supplierId, setSupplierId] = useState<number | null>(
     editing ? (movement.supplier?.id ?? null) : (fixedItem?.lastPrice?.supplier?.id ?? null),
   );
+  // Price: the user types the unit price or the purchase total; the other is derived.
+  const [priceSource, setPriceSource] = useState<PriceSource>('unit');
   const [price, setPrice] = useState(
-    movement?.unitPrice != null ? String(movement.unitPrice).replace('.', ',') : '',
+    movement?.unitPrice != null ? plainNumber(movement.unitPrice, i18n.language, 6) : '',
   );
+  const [total, setTotal] = useState('');
   const [registered, setRegistered] = useState<string[]>([]);
   const currency = useCurrency();
   const unit = item?.unit ?? picked?.unit ?? '';
@@ -188,13 +192,21 @@ export function MovementDialog({
     !onlyReason &&
     (!Number.isFinite(quantity) || quantity < 0 || (type !== 'adjust' && quantity === 0));
   const tooMuch = !onlyReason && type === 'out' && quantity > available;
-  const unitPrice = type === 'in' && price.trim() ? parseQty(price) : null;
-  const invalidPrice = unitPrice !== null && (!Number.isFinite(unitPrice) || unitPrice < 0);
+  const prices = derivePrices(
+    { source: priceSource, unitText: price, totalText: total, quantity },
+    i18n.language,
+  );
+  const unitPrice = type === 'in' ? prices.unitPrice : null;
+  const invalidPrice = type === 'in' && prices.invalid;
+  // A total without a quantity can't give a unit price yet.
+  const totalPending =
+    type === 'in' && priceSource === 'total' && total.trim() !== '' && unitPrice === null;
   const canSubmit =
     item !== undefined &&
     !invalidQty &&
     !tooMuch &&
     !invalidPrice &&
+    !totalPending &&
     reason.trim() !== '' &&
     /^\d{4}-\d{2}-\d{2}$/.test(date);
   const pending = add.isPending || update.isPending;
@@ -242,6 +254,8 @@ export function MovementDialog({
           setPicked(null);
           setQty('');
           setPrice('');
+          setTotal('');
+          setPriceSource('unit');
           add.reset();
         },
       },
@@ -342,7 +356,7 @@ export function MovementDialog({
           )}
 
           {type === 'in' && (
-            <div className="grid grid-cols-[3fr_2fr] gap-3">
+            <>
               <Field label={t('suppliers.supplier')} group>
                 <SupplierPicker
                   value={supplierId}
@@ -350,21 +364,57 @@ export function MovementDialog({
                   emptyLabel={t('suppliers.none')}
                 />
               </Field>
-              <Field
-                label={t('stock.unitPrice', { currency })}
-                error={invalidPrice ? t('form.invalidNumber') : undefined}
-              >
-                <input
-                  className={inputClass}
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  inputMode="decimal"
-                  placeholder={
-                    item?.lastPrice ? String(item.lastPrice.unitPrice).replace('.', ',') : '0,00'
+              <div className="grid grid-cols-2 gap-3">
+                <Field
+                  label={t('stock.unitPrice', { currency })}
+                  hint={
+                    priceSource === 'total' && unitPrice !== null ? t('stock.fromTotal') : undefined
                   }
-                />
-              </Field>
-            </div>
+                  error={
+                    invalidPrice && priceSource === 'unit' ? t('form.invalidNumber') : undefined
+                  }
+                >
+                  <input
+                    className={inputClass}
+                    value={prices.unitDisplay}
+                    onChange={(e) => {
+                      setPriceSource('unit');
+                      setPrice(e.target.value);
+                    }}
+                    inputMode="decimal"
+                    placeholder={
+                      item?.lastPrice
+                        ? plainNumber(item.lastPrice.unitPrice, i18n.language, 4)
+                        : '0,00'
+                    }
+                  />
+                </Field>
+                <Field
+                  label={t('stock.totalPrice', { currency })}
+                  hint={
+                    priceSource === 'unit' && prices.totalDisplay
+                      ? t('stock.fromUnit')
+                      : totalPending
+                        ? t('stock.totalNeedsQty')
+                        : undefined
+                  }
+                  error={
+                    invalidPrice && priceSource === 'total' ? t('form.invalidNumber') : undefined
+                  }
+                >
+                  <input
+                    className={inputClass}
+                    value={prices.totalDisplay}
+                    onChange={(e) => {
+                      setPriceSource('total');
+                      setTotal(e.target.value);
+                    }}
+                    inputMode="decimal"
+                    placeholder="0,00"
+                  />
+                </Field>
+              </div>
+            </>
           )}
         </fieldset>
 

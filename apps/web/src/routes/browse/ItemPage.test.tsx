@@ -187,4 +187,25 @@ describe('stock in Manage mode', () => {
     await waitFor(() => expect(server.deleted).toEqual(['/api/items/1/movements/42']));
     expect(server.stock()).toBe(1);
   });
+
+  it('computes the unit price from the purchase total', async () => {
+    const server = fakeServer();
+    vi.stubGlobal('fetch', server);
+    renderAt('/manage/items/1');
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Nuovo movimento|New movement/ }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    const ui = within(dialog);
+    await userEvent.type(ui.getByRole('textbox', { name: /Quantità|Quantity/ }), '5');
+    await userEvent.type(ui.getByRole('textbox', { name: /Totale|Total/ }), '12,99');
+    // Shown with the locale decimal separator; English in jsdom.
+    expect(ui.getByRole('textbox', { name: /Prezzo unitario|Unit price/ })).toHaveValue('2.598');
+
+    await userEvent.type(ui.getByRole('textbox', { name: /Motivo|Reason/ }), 'Amazon order');
+    await userEvent.click(ui.getByRole('button', { name: /^(Carica|Add stock)$/ }));
+    await waitFor(() => expect(server.posted).toHaveLength(1));
+    expect(server.posted[0]).toMatchObject({ type: 'in', quantity: 5, unitPrice: 2.598 });
+  });
 });

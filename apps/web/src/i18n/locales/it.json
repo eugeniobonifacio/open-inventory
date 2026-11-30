@@ -184,7 +184,11 @@
     "date": "Data",
     "dateHintIn": "Data effettiva dell'acquisto",
     "quantityNoUnit": "Quantità",
-    "countedNoUnit": "Quantità contata"
+    "countedNoUnit": "Quantità contata",
+    "totalPrice": "Totale ({{currency}})",
+    "fromTotal": "Calcolato dal totale",
+    "fromUnit": "Calcolato dal prezzo unitario",
+    "totalNeedsQty": "Indica la quantità per calcolare il prezzo unitario"
   },
   "suppliers": {
     "intro": "Dove compri i componenti. Puoi crearli anche al volo dal componente o da un carico.",

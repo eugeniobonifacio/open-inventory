@@ -184,7 +184,11 @@
     "date": "Date",
     "dateHintIn": "Actual purchase date",
     "quantityNoUnit": "Quantity",
-    "countedNoUnit": "Counted quantity"
+    "countedNoUnit": "Counted quantity",
+    "totalPrice": "Total ({{currency}})",
+    "fromTotal": "Computed from the total",
+    "fromUnit": "Computed from the unit price",
+    "totalNeedsQty": "Enter the quantity to compute the unit price"
   },
   "suppliers": {
     "intro": "Where you buy parts. You can also create them on the fly from a part or a stock-in.",
