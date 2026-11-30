@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Purchase total on stock-ins**: next to the unit price, a _Total_ field. Type the amount paid
+  (e.g. 12.99 for 5 pieces) and the unit price is computed (2.598); type the unit price and the
+  total is shown. Changing the quantity recomputes the field you didn't type. Only the unit price
+  is stored, as before.
+
 ## [0.3.0] - 2026-11-29
 
 Tags, plus release and upgrade documentation.
