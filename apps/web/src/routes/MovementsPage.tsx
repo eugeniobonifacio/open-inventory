@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Plus, X } from 'lucide-react';
@@ -10,6 +10,8 @@ import { useProject } from '../api/projects';
 import { useSuppliers } from '../api/suppliers';
 import { useMode } from '../components/mode';
 import { MovementDialog, MovementRow } from '../components/StockPanel';
+import { LoadMore } from '../components/LoadMore';
+import { uniqueById } from '../lib/unique';
 import { TreeSelect } from '../components/TreeSelect';
 import { Button, EmptyState, PageHeader, Spinner } from '../components/ui';
 
@@ -34,7 +36,6 @@ export const validateMovementSearch = (s: Record<string, unknown>): MovementFilt
   proj: toId(s.proj),
 });
 
-const PAGE = 50;
 const TYPES: (MovementType | undefined)[] = [undefined, 'in', 'out', 'adjust'];
 
 /**
@@ -49,18 +50,19 @@ export function MovementsPage() {
   const setFilters = (f: MovementFilters) =>
     void navigate({ to: manage ? '/manage/movements' : '/movements', search: f, replace: true });
 
-  const key = JSON.stringify(filters);
-  const [page, setPage] = useState({ key, limit: PAGE });
-  const limit = page.key === key ? page.limit : PAGE;
-
+  // Pages of 50, appended; changing a filter starts again from the first page.
   const list = useAllMovements({
     itemId: filters.item,
     type: filters.type,
     locationId: filters.loc,
     supplierId: filters.sup,
     projectId: filters.proj,
-    limit,
   });
+  const movements = useMemo(
+    () => uniqueById(list.data?.pages.flatMap((p) => p.movements) ?? []),
+    [list.data],
+  );
+  const total = list.data?.pages.at(-1)?.total ?? 0;
   const suppliers = useSuppliers();
   const [editing, setEditing] = useState<MovementWithItem | null>(null);
   const [creating, setCreating] = useState(false);
@@ -141,21 +143,21 @@ export function MovementsPage() {
         </select>
         {list.data && (
           <span className="ml-auto text-sm text-slate-500">
-            {t('movements.count', { count: list.data.total })}
+            {t('movements.count', { count: total })}
           </span>
         )}
       </div>
 
       {list.isPending ? (
         <Spinner />
-      ) : list.isError ? (
+      ) : !list.data ? (
         <EmptyState>{t('errors.generic')}</EmptyState>
-      ) : list.data.movements.length === 0 ? (
+      ) : movements.length === 0 ? (
         <EmptyState>{t('movements.empty')}</EmptyState>
       ) : (
         <>
           <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white text-sm">
-            {list.data.movements.map((m) => (
+            {movements.map((m) => (
               <MovementRow
                 key={m.id}
                 movement={m}
@@ -176,16 +178,12 @@ export function MovementsPage() {
               />
             ))}
           </ul>
-          {list.data.total > list.data.movements.length && (
-            <div className="flex justify-center">
-              <Button
-                onClick={() => setPage({ key, limit: limit + PAGE })}
-                loading={list.isFetching}
-              >
-                {t('search.more')}
-              </Button>
-            </div>
-          )}
+          <LoadMore
+            hasMore={list.hasNextPage}
+            loading={list.isFetchingNextPage}
+            onLoad={() => void list.fetchNextPage()}
+            auto={!list.isFetchNextPageError}
+          />
         </>
       )}
 

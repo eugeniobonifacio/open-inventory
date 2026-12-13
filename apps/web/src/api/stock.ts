@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import type {
   Movement,
   MovementInput,
@@ -9,7 +15,7 @@ import type {
   StockLine,
 } from '@open-inventory/shared';
 import { api, json } from './client';
-import { keys } from './hooks';
+import { keys, PAGE_SIZE } from './hooks';
 
 export interface StockSnapshot {
   movement?: Movement;
@@ -56,13 +62,20 @@ export function useDeleteMovement() {
   });
 }
 
-/** General list of movements, with filters. */
-export function useAllMovements(f: Omit<MovementsQuery, 'offset'>) {
-  const qs = new URLSearchParams();
-  for (const [k, v] of Object.entries(f)) if (v !== undefined) qs.set(k, String(v));
-  return useQuery({
+/** General list of movements, with filters, one page at a time (offset-based, appended). */
+export function useAllMovements(f: Omit<MovementsQuery, 'offset' | 'limit'>) {
+  return useInfiniteQuery({
     queryKey: ['items', 'movements', f],
-    queryFn: () => api<MovementWithItemList>(`/movements?${qs}`),
+    queryFn: ({ pageParam }) => {
+      const qs = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(pageParam) });
+      for (const [k, v] of Object.entries(f)) if (v !== undefined) qs.set(k, String(v));
+      return api<MovementWithItemList>(`/movements?${qs}`);
+    },
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => {
+      const loaded = pages.reduce((n, p) => n + p.movements.length, 0);
+      return loaded < last.total && last.movements.length > 0 ? loaded : undefined;
+    },
     placeholderData: keepPreviousData,
   });
 }

@@ -1,17 +1,17 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { TriangleAlert } from 'lucide-react';
 import type { ItemSummary } from '@open-inventory/shared';
-import { useSearch, type CatalogFilters } from '../api/hooks';
+import { useSearchPages, type CatalogFilters } from '../api/hooks';
+import { uniqueById } from '../lib/unique';
+import { LoadMore } from './LoadMore';
 import { useDebounced } from '../lib/useDebounced';
 import { SearchBar } from './SearchBar';
 import { TreeSelect } from './TreeSelect';
 import { ItemCard } from './ItemCard';
 import { TagFilter } from './Tags';
-import { Button, EmptyState, Spinner } from './ui';
-
-const PAGE = 50;
+import { EmptyState, Spinner } from './ui';
 
 interface Props {
   filters: CatalogFilters;
@@ -39,13 +39,13 @@ export function Catalog({ filters, onFiltersChange, itemLink, empty }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
-  // "Show more" restarts from one page when the filters change.
-  const filtersKey = JSON.stringify(filters);
-  const [page, setPage] = useState({ key: filtersKey, limit: PAGE });
-  const limit = page.key === filtersKey ? page.limit : PAGE;
-  const setLimit = (fn: (l: number) => number) => setPage({ key: filtersKey, limit: fn(limit) });
-
-  const search = useSearch(filters, limit);
+  // Pages of 50, appended; a filter change starts again from the first page (new query key).
+  const search = useSearchPages(filters);
+  const items = useMemo(
+    () => uniqueById(search.data?.pages.flatMap((p) => p.items) ?? []),
+    [search.data],
+  );
+  const total = search.data?.pages.at(-1)?.total ?? 0;
   const hasFilters = Boolean(
     filters.q || filters.cat || filters.loc || filters.low || filters.tags?.length,
   );
@@ -88,33 +88,32 @@ export function Catalog({ filters, onFiltersChange, itemLink, empty }: Props) {
         </button>
         {search.data && (
           <span className="ml-auto text-sm text-slate-500">
-            {t('search.count', { count: search.data.total })}
+            {t('search.count', { count: total })}
           </span>
         )}
       </div>
 
       {search.isPending ? (
         <Spinner />
-      ) : search.isError ? (
+      ) : !search.data ? (
         <EmptyState>{t('errors.generic')}</EmptyState>
-      ) : search.data.items.length === 0 ? (
+      ) : items.length === 0 ? (
         <EmptyState>
           {hasFilters ? t('search.noResults') : (empty ?? t('search.emptyCatalog'))}
         </EmptyState>
       ) : (
         <>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {search.data.items.map((item) => (
+            {items.map((item) => (
               <li key={item.id}>{itemLink(item, <ItemCard item={item} />)}</li>
             ))}
           </ul>
-          {search.data.total > search.data.items.length && (
-            <div className="flex justify-center">
-              <Button onClick={() => setLimit((l) => l + PAGE)} loading={search.isFetching}>
-                {t('search.more')}
-              </Button>
-            </div>
-          )}
+          <LoadMore
+            hasMore={search.hasNextPage}
+            loading={search.isFetchingNextPage}
+            onLoad={() => void search.fetchNextPage()}
+            auto={!search.isFetchNextPageError}
+          />
         </>
       )}
     </div>

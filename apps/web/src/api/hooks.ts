@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import type {
   Item,
   ItemCreateInput,
@@ -28,16 +34,42 @@ export const keys = {
   tree: (kind: TreeKind) => ['tree', kind] as const,
 };
 
-export function useSearch(f: CatalogFilters, limit = 50) {
-  const qs = new URLSearchParams({ limit: String(limit) });
+function searchParams(f: CatalogFilters, limit: number, offset = 0) {
+  const qs = new URLSearchParams({ limit: String(limit), offset: String(offset) });
   if (f.q) qs.set('q', f.q);
   if (f.cat) qs.set('categoryId', String(f.cat));
   if (f.loc) qs.set('locationId', String(f.loc));
   if (f.low) qs.set('lowStock', 'true');
   if (f.tags?.length) qs.set('tagIds', f.tags.join(','));
+  return qs;
+}
+
+/** A single page of results (e.g. the first few matches in a picker). */
+export function useSearch(f: CatalogFilters, limit = 50) {
+  const qs = searchParams(f, limit);
   return useQuery({
     queryKey: keys.search(f, limit),
     queryFn: () => api<SearchResult>(`/items?${qs}`),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export const PAGE_SIZE = 50;
+
+/**
+ * The catalog, one page at a time (offset-based): each page is requested once and appended, so
+ * long lists never hit the API's per-request limit and loaded pages aren't downloaded again.
+ */
+export function useSearchPages(f: CatalogFilters) {
+  return useInfiniteQuery({
+    queryKey: ['items', 'search-pages', f],
+    queryFn: ({ pageParam }) =>
+      api<SearchResult>(`/items?${searchParams(f, PAGE_SIZE, pageParam)}`),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => {
+      const loaded = pages.reduce((n, p) => n + p.items.length, 0);
+      return loaded < last.total && last.items.length > 0 ? loaded : undefined;
+    },
     placeholderData: keepPreviousData,
   });
 }
