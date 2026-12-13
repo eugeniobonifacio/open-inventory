@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- The parts and movements lists load the next page by themselves when you scroll to the end.
+  _Show more_ remains as a fallback.
+
+### Fixed
+
+- Lists with more than 200 parts or movements: the fifth _Show more_ failed with an error. Pages
+  are now requested 50 at a time with an offset and appended, so there's no upper limit and pages
+  already loaded aren't downloaded again.
+
 ## [0.4.0] - 2026-11-30
 
 Purchase totals on stock-ins.
